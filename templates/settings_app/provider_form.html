@@ -1,0 +1,27 @@
+{% extends 'base/base.html' %}
+{% block title %}{{ heading }} | Pro Legacy{% endblock %}
+{% block page_title %}{{ heading }}{% endblock %}
+{% block content %}
+<div class="page-card admin-panel">
+{% if section == 'stripe' %}<p><strong>Phase 4 Stripe Checkout.</strong> Enable Test or Live mode only after verifying the signing secret, HTTPS public URL and Stripe webhook endpoint. Checkout never adds an unverified card surcharge. Existing signed-contract fees require compliance review; debit/prepaid cards may not be surcharged.</p>{% endif %}
+<form method="post" class="admin-form" autocomplete="off">
+{% csrf_token %}
+{% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
+{% for field in form %}
+<div class="admin-field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}
+{% if field.name == 'smtp_password' and has_password %}<small>✓ Encrypted SMTP password saved</small>{% endif %}
+{% if field.name == 'api_key' and has_api_key %}<small>✓ Encrypted API key saved</small>{% endif %}
+{% if field.name == 'webhook_secret' and has_webhook %}<small>✓ Encrypted webhook signing secret saved</small>{% endif %}
+{% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
+{% for error in field.errors %}<div class="form-errors">{{ error }}</div>{% endfor %}
+</div>
+{% endfor %}
+<div class="admin-actions"><button type="submit" class="admin-btn">Save {{ section|upper }}</button><a href="{% url return_url %}" class="admin-btn secondary">Cancel</a></div>
+</form>
+</div>
+{% if section == 'smtp' %}<div class="page-card admin-panel" style="margin-top:20px">
+<h2>Send test email</h2><p>Uses the same SMTP service that will send estimates, contracts, and invoices.</p>
+<form method="post" action="{% url 'settings-smtp-test' %}" class="admin-form">
+{% csrf_token %}<div class="admin-field"><label for="id_destination_email">Destination email</label><input type="email" id="id_destination_email" name="destination_email" required value="{{ request.user.email }}"></div>
+<button type="submit" class="admin-btn secondary">Send test</button></form></div>{% endif %}
+{% endblock %}

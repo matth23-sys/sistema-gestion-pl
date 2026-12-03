@@ -1,0 +1,5 @@
+{% extends 'base/base.html' %}
+{% block page_title %}Activity Log{% endblock %}
+{% block content %}<div class="page-card admin-panel"><form method="get" class="admin-heading"><input name="q" value="{{ query }}" placeholder="Filter by action"><button class="admin-btn">Search</button></form>
+<div class="admin-table-scroll"><table class="admin-table"><thead><tr><th>Time</th><th>Actor</th><th>Action</th><th>Target</th><th>Result</th></tr></thead><tbody>
+{% for event in page %}<tr><td>{{ event.created_at|date:'Y-m-d H:i:s' }}</td><td>{{ event.actor|default:'System/Anonymous' }}</td><td>{{ event.action }}</td><td>{{ event.target_type }} #{{ event.target_id }}</td><td>{% if event.success %}OK{% else %}Failed{% endif %}</td></tr>{% empty %}<tr><td colspan="5">No activity yet.</td></tr>{% endfor %}</tbody></table></div><div class="admin-actions">{% if page.has_previous %}<a href="?page={{ page.previous_page_number }}&q={{ query|urlencode }}">Previous</a>{% endif %}<span>Page {{ page.number }} / {{ page.paginator.num_pages }}</span>{% if page.has_next %}<a href="?page={{ page.next_page_number }}&q={{ query|urlencode }}">Next</a>{% endif %}</div></div>{% endblock %}

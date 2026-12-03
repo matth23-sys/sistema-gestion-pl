@@ -1,0 +1,96 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="plg-release" content="PLG-PHASE3-V5"><style>
+@page{size:Letter;margin:18mm 14mm 16mm 14mm}
+*{box-sizing:border-box}body{font:10px Arial,Helvetica,sans-serif;color:#1a2f47;margin:0;line-height:1.42}
+.header{width:100%;border-collapse:collapse;table-layout:fixed;margin-bottom:14px}.header td{vertical-align:middle}.header-left{width:70%;background:#0b1d36;color:#fff;padding:22px 18px;border:1px solid #0b1d36}.header-right{width:30%;background:#fff;border:1px solid #b89352;text-align:center;padding:12px}.header-right img{display:block;max-width:100%;max-height:118px;width:auto;height:auto;margin:0 auto}.brand{font-size:23px;font-weight:bold;letter-spacing:.2px;margin:0 0 10px}.header-detail{font-size:10px;line-height:1.55;white-space:pre-line}.services{margin-top:14px;color:#e1be70;font-size:11px;font-weight:bold}.document-title{font-size:15px;font-weight:bold;color:#102137;margin:10px 0 4px}.document-subtitle{font-size:10px;color:#5a6c80;margin:0 0 10px}
+.section{margin-top:14px}.section-title{break-after:avoid;page-break-after:avoid;background:#0b1d36;color:#fff;border-left:4px solid #b89352;padding:7px 10px;font-size:11px;font-weight:bold;margin-bottom:7px}.subhead{font-weight:bold;color:#a7792f;margin:10px 0 4px;border-bottom:1px solid #d9c59a;padding-bottom:2px}.info{width:100%;border-collapse:collapse;table-layout:fixed;margin:6px 0}.info td{border:1px solid #c9d3df;padding:7px;vertical-align:top;overflow-wrap:anywhere}.label{background:#eff3f7;font-weight:bold;width:22%}.text{white-space:pre-line;overflow-wrap:anywhere}.items{width:100%;border-collapse:collapse;margin:7px 0}.items th{background:#102137;color:#fff;padding:7px;font-size:9.5px;text-align:left}.items td{border:1px solid #d2dce6;padding:7px;vertical-align:top}.items td.amount{text-align:right;white-space:nowrap}.money{width:100%;border-collapse:collapse;margin:7px 0}.money th{background:#102137;color:#fff;padding:7px;text-align:left}.money td{border:1px solid #d2dce6;padding:7px}.money .amount{text-align:right;white-space:nowrap}.money .grand td{font-weight:bold;background:#edf2f7}.note{background:#f7f2e7;border-left:3px solid #b89352;padding:9px;margin:8px 0}.legal{font-size:9.3px;white-space:pre-line;overflow-wrap:anywhere}.photos{font-size:0;margin-top:8px}.photos img{display:inline-block;width:48%;max-width:48%;margin:0 1% 8px;max-height:185px;object-fit:contain;vertical-align:top;border:1px solid #d9e1ea;background:#fff}.signature-section{break-inside:avoid;page-break-inside:avoid}.signatures{width:100%;border-collapse:collapse;table-layout:fixed;margin-top:18px;break-inside:avoid;page-break-inside:avoid}.signatures tr{break-inside:avoid;page-break-inside:avoid}.signatures td{width:50%;border:1px solid #c7d2df;padding:12px;vertical-align:top}.signature-img{max-height:65px;max-width:220px}.fine{font-size:8px;color:#56677b}.spacer{height:4px}
+</style></head><body>
+<table class="header"><tr>
+  <td class="header-left">
+    <div class="brand">{{ s.company|upper }}</div>
+    <div class="header-detail"><b>Phone:</b> {{ s.company_phone }}{% if s.company_website %}<br>{{ s.company_website }}{% endif %}{% if s.company_email %}<br>{{ s.company_email }}{% endif %}{% if s.company_address %}<br>{{ s.company_address }}{% endif %}<br>FREE ESTIMATES AND FULLY INSURED.{% if s.state_license %}<br><b>{{ s.state_name }} License:</b> {{ s.state_license }}{% endif %}</div>
+    <div class="services">ROOFING · CHIMNEY · GUTTERS · SIDING · OTHERS</div>
+  </td>
+  <td class="header-right">{% if logo %}<img src="{{ logo }}" alt="Pro Legacy Corp logo">{% else %}<div style="font-weight:bold;font-size:20px;color:#14283f">PRO LEGACY CORP</div>{% endif %}</td>
+</tr></table>
+
+<div class="document-title">HOME IMPROVEMENT AGREEMENT · {{ s.number }}</div>
+<div class="document-subtitle">{{ s.title }} · Prepared {{ s.date }}{% if s.expires_on %} · Valid until {{ s.expires_on }}{% endif %}</div>
+
+<div class="section">
+  <div class="section-title">01 · Customer &amp; Property Information</div>
+  <table class="info">
+    <tr><td class="label">Customer Name</td><td>{{ s.customer }}</td><td class="label">Phone</td><td>{{ s.customer_phone }}</td></tr>
+    <tr><td class="label">Email</td><td colspan="3">{{ s.customer_email }}</td></tr>
+    <tr><td class="label">Street Address</td><td colspan="3">{{ s.property_address }}</td></tr>
+    <tr><td class="label">State</td><td>{{ s.state_name }}</td><td class="label">Source Invoice</td><td>{{ s.source_invoice|default:'Independent contract' }}</td></tr>
+  </table>
+</div>
+
+<div class="section">
+  <div class="section-title">02 · Scope, Materials &amp; Schedule</div>
+  <div class="subhead">Service category</div>
+  <div class="text">{{ s.service_category|default:'As defined for this project.' }}</div>
+  <div class="subhead">Scope</div>
+  <div class="text">{{ s.scope|default:'See the itemized work and materials below.' }}</div>
+  {% if s.exclusions %}<div class="subhead">Exclusions</div><div class="text">{{ s.exclusions }}</div>{% endif %}
+  {% if s.special_instructions %}<div class="subhead">Special instructions</div><div class="text">{{ s.special_instructions }}</div>{% endif %}
+  {% if s.additional_work %}<div class="subhead">Additional work</div><div class="text">{{ s.additional_work }}</div>{% endif %}
+  <table class="info">
+    <tr><td class="label">Start Date</td><td>{{ s.start_date|default:'To be agreed in writing' }}</td><td class="label">Completion Date</td><td>{{ s.completion_date|default:'To be agreed in writing' }}</td></tr>
+    <tr><td class="label">Manufacturer</td><td>{{ s.manufacturer|default:'As specified' }}</td><td class="label">Product specifications</td><td>{{ s.product_specifications }}</td></tr>
+  </table>
+  <table class="items">
+    <thead><tr><th>Type</th><th>Description</th><th>Qty</th><th>Unit price</th><th>Amount</th></tr></thead>
+    <tbody>{% for line in s.items %}<tr><td>{{ line.kind }}</td><td>{{ line.description }}{% if line.notes %}<br><span class="fine">{{ line.notes }}</span>{% endif %}</td><td>{{ line.quantity }} {{ line.unit }}</td><td class="amount">${{ line.unit_price }}</td><td class="amount">${{ line.amount }}</td></tr>{% endfor %}</tbody>
+  </table>
+</div>
+
+<div class="section">
+  <div class="section-title">03 · Price, Payment &amp; Warranty</div>
+  <table class="money">
+    <thead><tr><th colspan="4">Project Price</th></tr></thead>
+    <tbody>
+      <tr><td>Subtotal</td><td class="amount">${{ s.subtotal }}</td><td>Discount</td><td class="amount">-${{ s.discount_amount }}</td></tr>
+      <tr><td>Tax</td><td class="amount">${{ s.tax_amount }}</td><td>Project Price</td><td class="amount"><b>${{ s.project_amount_before_card_fee }}</b></td></tr>
+      {% if s.payment_method == 'Card' %}<tr><td>Card Processing Surcharge (3%)</td><td class="amount">${{ s.card_fee_amount }}</td><td><b>TOTAL CHARGED</b></td><td class="amount"><b>${{ s.total }}</b></td></tr>{% else %}<tr><td><b>Total Project</b></td><td class="amount"><b>${{ s.total }}</b></td><td>Deposit Due</td><td>{{ s.deposit_due }}</td></tr>{% endif %}
+      <tr><td>Initial Deposit</td><td class="amount">${{ s.deposit_amount }}</td><td>Remaining Balance</td><td class="amount">${{ s.remaining_balance }}</td></tr>
+      <tr><td>Payment Method</td><td>{{ s.payment_method }}</td><td>Final Payment Due</td><td>{{ s.final_payment_due }}</td></tr>
+    </tbody>
+  </table>
+  <div class="subhead">Payment terms</div>
+  <div class="text">{{ s.payment_terms }}</div>
+  {% if s.financing_terms %}<div class="subhead">Financing terms</div><div class="text">{{ s.financing_terms }}</div>{% endif %}
+  {% if s.card_fee_notice and s.payment_method == 'Card' %}<div class="note"><b>Card fee notice:</b> {{ s.card_fee_notice }}</div>{% endif %}
+  <div class="subhead">Workmanship warranty</div><div class="text">{{ s.workmanship_warranty }}</div>
+  {% if s.repair_warranty %}<div class="subhead">Repair warranty</div><div class="text">{{ s.repair_warranty }}</div>{% endif %}
+  {% if s.manufacturer_warranty %}<div class="subhead">Manufacturer warranty</div><div class="text">{{ s.manufacturer_warranty }}</div>{% endif %}
+</div>
+
+<div class="section">
+  <div class="section-title">04 · State Notices &amp; Additional Terms</div>
+  <div class="text">{{ s.state_addendum|default:'The applicable state terms are selected automatically from the property state.' }}</div>
+  {% if s.general_terms %}<div class="subhead">Additional terms</div><div class="text">{{ s.general_terms }}</div>{% endif %}
+</div>
+
+<div class="section">
+  <div class="section-title">05 · Additional Fixed Contract Terms</div>
+  {% for clause in s.legal_clauses %}<div class="subhead">{{ clause.number }}. {{ clause.title }}</div><div class="legal">{{ clause.body }}</div>{% endfor %}
+</div>
+
+{% if s.photos %}
+<div class="section">
+  <div class="section-title">06 · Project Photos</div>
+  <div class="photos">{% for photo in s.photos %}<img src="{{ photo.image }}" alt="Contract photo">{% endfor %}</div>
+</div>
+{% endif %}
+
+<div class="section signature-section">
+  <div class="section-title">07 · Acknowledgment &amp; Acceptance</div>
+  <div class="text">By signing, the parties confirm that they reviewed the project scope, materials, price, payment terms, warranty terms, and the applicable state-specific clauses included in this agreement.</div>
+  <table class="signatures"><tr>
+    <td><b>CONTRACTOR — {{ s.company }}</b><p>{{ s.signer_name }}{% if s.signer_title %} · {{ s.signer_title }}{% endif %}</p>{% if company_signature %}<img class="signature-img" src="{{ company_signature }}">{% else %}<p>Authorized corporate signature on file</p>{% endif %}<p><b>Salesperson:</b> {{ s.salesperson_name }}</p><p><b>Date:</b> {{ s.date }}</p></td>
+    <td><b>CUSTOMER / PROPERTY OWNER</b>{% if signed and signed.signed_image %}<p><img class="signature-img" src="{{ signed.signed_image }}"></p>{% else %}<p>Signature: ____________________________</p>{% endif %}<p><b>Name:</b> {% if signed %}{{ signed.name }}{% else %}{{ s.customer }}{% endif %}</p><p><b>Date:</b> {% if signed %}{{ signed.date }}{% else %}____________________{% endif %}</p></td>
+  </tr></table>
+  {% if signed %}<div class="note fine"><b>Electronic signature evidence:</b> {{ signed.name }} · {{ signed.email }} · {{ signed.date }} · IP {{ signed.ip|default:'Unavailable' }}. Consent: {{ signed.consent }}</div>{% endif %}
+</div>
+</body></html>

@@ -1,0 +1,10 @@
+Pro Legacy Corp — Payment Confirmation
+Contract: {{ contract.number }}
+Customer: {{ contract.client.display_name }}
+Amount received: ${{ payment.amount }}
+Method: {{ payment.get_method_display }}
+Date: {{ payment.confirmed_at|date:'m/d/Y H:i' }}
+Reference: {{ payment.reference|default:'Internal record' }}
+Remaining contract balance: ${{ account.balance }}
+
+Thank you. Your payment receipt is attached as a PDF. For assistance, please contact our office.

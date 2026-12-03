@@ -1,0 +1,15 @@
+{% extends 'base/base.html' %}
+{% block title %}Convert Invoice to Contract{% endblock %}
+{% block content %}
+<div style="max-width:720px;margin:24px auto;padding:24px;background:white;border:1px solid #dce4eb;border-radius:12px">
+  <h2>Convert Invoice {{ invoice.number }} to Contract</h2>
+  <p>Customer: {{ invoice.client.display_name }}</p>
+  <p>Contract total: <strong>${{ contract_total }}</strong></p>
+  <p>Set the payment schedule before creating the Contract. The remaining payment is calculated from the agreed total minus the initial deposit. No automatic card fee is added.</p>
+  <form method="post" action="{% url 'contract-from-invoice' invoice.pk %}">
+    {% csrf_token %}{{ form.as_p }}
+    <button class="btn btn-primary" type="submit">Create Contract</button>
+    <a href="{% url 'invoice-readonly-detail' invoice.pk %}">Cancel</a>
+  </form>
+</div>
+{% endblock %}

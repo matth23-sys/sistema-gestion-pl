@@ -1,0 +1,7 @@
+<header class="plg-reg-hero"><div class="plg-reg-title"><div class="plg-reg-kicker">Pro Legacy Corp · Management</div><h1>{{ module_title }}</h1><p>{{ module_description }}</p></div>
+<nav class="plg-reg-nav" aria-label="Commercial quick navigation">
+{% if commercial_access.estimates_view %}<a href="{% url 'estimate-list' %}" {% if active_module == 'estimates' %}aria-current="page"{% endif %}>Estimates</a><a href="{% url 'invoice-readonly-list' %}" {% if active_module == 'invoices' %}aria-current="page"{% endif %}>Invoices</a>{% endif %}
+{% if commercial_access.contracts_view %}<a href="{% url 'contract-list' %}" {% if active_module == 'contracts' %}aria-current="page"{% endif %}>Contracts</a>{% endif %}
+{% if commercial_access.clients_view %}<a href="{% url 'client-list' %}">Clients</a>{% endif %}
+</nav>
+{% if can_create %}<a class="plg-reg-cta" href="{{ create_url }}">+ {{ create_label }}</a>{% else %}<span></span>{% endif %}</header>

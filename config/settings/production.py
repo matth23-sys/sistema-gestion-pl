@@ -46,3 +46,8 @@ STORAGES["default"] = {
     "OPTIONS": {"location": str(PRIVATE_STORAGE_ROOT), "base_url": None},
 }
 STORAGES["private"] = STORAGES["default"].copy()
+
+
+# Shared atomic rate limiting across all web workers. Uses existing Redis unless overridden.
+CACHES = {"default": {"BACKEND": "django.core.cache.backends.redis.RedisCache",
+    "LOCATION": env("SECURITY_CACHE_URL", default=CELERY_BROKER_URL), "KEY_PREFIX": "plg-security"}}

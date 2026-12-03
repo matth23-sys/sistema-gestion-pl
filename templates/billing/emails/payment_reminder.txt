@@ -1,0 +1,23 @@
+{{ company.name|default:'Pro Legacy Corp' }} — Payment Request & Reminder
+
+Hello {{ contract.client.display_name }},
+
+{{ payment.label }}
+Contract: {{ contract.number }}
+Payment stage: {{ payment.stage }}
+Amount due: ${{ payment.amount|floatformat:2 }}
+Due date: {{ payment.due_date|date:'m/d/Y' }}
+Contract total: ${{ contract.total|floatformat:2 }}
+Current contract balance: ${{ contract.balance|floatformat:2 }}
+
+{% if payment_url %}Proceed to Payment (secure Stripe Checkout):
+{{ payment_url }}
+This is a customer-initiated payment; your card is not charged automatically.
+{% else %}Please arrange payment using the method agreed in your Contract.
+{% endif %}
+If the project completion date has changed, please contact our office to update your due date.
+
+Need help? (201) 898-1419 / (845) 504-7219
+prolegacycorpny027@gmail.com
+
+Security Notice: Please do not email credit or debit card information.

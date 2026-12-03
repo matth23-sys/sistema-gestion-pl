@@ -1,34 +1,183 @@
-{% extends "base/base.html" %}
-
-
-{% block title %}
-Dashboard | Pro Legacy
-{% endblock %}
-
-
-{% block page_title %}
-Dashboard
-{% endblock %}
-
-
-{% block page_subtitle %}
-Overview of Pro Legacy Corp Management System
-{% endblock %}
-
+{% extends 'base/base.html' %}
+{% block title %}Dashboard | Pro Legacy{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block page_subtitle %}Real-time overview of your operations{% endblock %}
 
 {% block content %}
 
-<div class="page-card">
+<section class="p6-hero">
+  <div>
+    <div class="p6-eyebrow">PRO LEGACY · OPERATIONS CENTER</div>
+    <h2>Welcome back, {{ request.user.first_name|default:request.user.username }}.</h2>
+    <p>Your business at a glance. Data is loaded from the operational modules when this page opens.</p>
+  </div>
+  <div class="p6-date">
+    {{ today|date:'l' }}
+    <strong>{{ today|date:'M d, Y' }}</strong>
+  </div>
+</section>
 
-    <h2>
-        System Ready
-    </h2>
+<div class="p6-metrics">
+  {% for card in cards %}
+    <a class="p6-metric" href="{% url card.url %}">
+      <span>{{ card.label }}</span>
+      <strong>
+        {% if card.money %}
+          ${{ card.value|floatformat:2 }}
+        {% else %}
+          {{ card.value }}
+        {% endif %}
+      </strong>
+      <small>{{ card.detail }}</small>
+    </a>
+  {% empty %}
+    <section class="p6-panel">No module permissions assigned. Contact your administrator.</section>
+  {% endfor %}
+</div>
 
-    <p>
-        Pro Legacy Corp Management System
-        foundation is running successfully.
-    </p>
+{% if financial %}
+<div class="p6-grid">
+
+  <section class="p6-panel">
+    <p class="p6-eyebrow">CASH FLOW · LAST 7 DAYS</p>
+    <h2>Confirmed collections</h2>
+    <p class="p6-muted">Gross confirmed receipts by local date. Refunds are accounted for separately in net collected.</p>
+    <div class="p6-chart">
+      {% for point in trend %}
+        <div class="p6-chart-col">
+          <span>${{ point.amount|floatformat:2 }}</span>
+          <div class="p6-chart-track">
+            <i style="height: {{ point.pct|floatformat:1 }}%"></i>
+          </div>
+          <small>{{ point.date|date:'D' }}</small>
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="p6-panel">
+    <p class="p6-eyebrow">ACTION CENTER</p>
+    <h2>Upcoming and overdue payments</h2>
+    <div class="p6-table-wrap">
+      <table class="p6-table">
+        <thead>
+          <tr>
+            <th>Customer / stage</th>
+            <th>Due</th>
+            <th>Pending</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in due_payments %}
+            <tr>
+              <td>
+                <a href="{% url 'billing-detail' item.account_id %}">
+                  {{ item.account.contract.client.display_name }}
+                </a>
+                <br>
+                <small>{{ item.get_kind_display }}</small>
+              </td>
+              <td>
+                {{ item.due_date|date:'m/d/Y' }}
+                {% if item.is_overdue %}
+                  <br><span class="p6-late">Overdue</span>
+                {% endif %}
+              </td>
+              <td>${{ item.outstanding|floatformat:2 }}</td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="3">No overdue or upcoming payments within 7 days.</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
 
 </div>
+{% endif %}
+
+<div class="p6-grid">
+  {% for pipe in pipelines %}
+    <section class="p6-panel">
+      <p class="p6-eyebrow">COMMERCIAL PIPELINE</p>
+      <h2>{{ pipe.title }} <small class="p6-muted">· {{ pipe.total }}</small></h2>
+      {% for stage in pipe.rows %}
+        <div class="p6-stage">
+          <span>{{ stage.label }}</span>
+          <strong>{{ stage.count }}</strong>
+          <div>
+            <i style="width: {{ stage.pct|floatformat:1 }}%"></i>
+          </div>
+        </div>
+      {% endfor %}
+    </section>
+  {% endfor %}
+</div>
+
+{% if recent_contracts %}
+<section class="p6-panel">
+  <h2>Recent contracts</h2>
+  <div class="p6-table-wrap">
+    <table class="p6-table">
+      <thead>
+        <tr>
+          <th>Contract</th>
+          <th>Customer</th>
+          <th>Status</th>
+          <th>Created</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in recent_contracts %}
+          <tr>
+            <td><a href="{% url 'contract-detail' item.pk %}">{{ item.number }}</a></td>
+            <td>{{ item.client.display_name }}</td>
+            <td>{{ item.get_status_display }}</td>
+            <td>{{ item.created_at|date:'m/d/Y' }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+
+{% if financial %}
+<section class="p6-panel">
+  <h2>Recent confirmed payments</h2>
+  <div class="p6-table-wrap">
+    <table class="p6-table">
+      <thead>
+        <tr>
+          <th>Customer</th>
+          <th>Method</th>
+          <th>Confirmed</th>
+          <th>Amount</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for payment in recent_payments %}
+          <tr>
+            <td>
+              <a href="{% url 'billing-detail' payment.account_id %}">
+                {{ payment.account.contract.client.display_name }}
+              </a>
+            </td>
+            <td>{{ payment.get_method_display }}</td>
+            <td>{{ payment.confirmed_at|date:'m/d/Y H:i' }}</td>
+            <td>${{ payment.amount|floatformat:2 }}</td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="4">No confirmed payments yet.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
 
 {% endblock %}

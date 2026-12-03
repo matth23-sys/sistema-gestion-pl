@@ -61,10 +61,22 @@ PERMISSION_REGISTRY = {
         "label": "Billing",
         "permissions": {
             "view": "View billing",
+            "register_payment": "Register payments",
             "create_payment": "Register payments",
             "edit_payment": "Edit payments",
             "manage_financing": "Manage financing",
             "view_financial_information": "View financial information",
+        },
+    },
+
+    "payments": {
+        "label": "Payments / Stripe",
+        "permissions": {
+            "view": "View payment requests",
+            "create_link": "Create payment links",
+            "cancel_link": "Cancel payment links",
+            "refund": "Refund payments",
+            "view_transactions": "View transactions",
         },
     },
 
@@ -101,6 +113,7 @@ PERMISSION_REGISTRY = {
         "permissions": {
             "view": "View settings",
             "edit": "Edit settings",
+            "manage_stripe": "Manage Stripe configuration",
         },
     },
 

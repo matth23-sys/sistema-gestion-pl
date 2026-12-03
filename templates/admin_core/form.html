@@ -1,0 +1,17 @@
+{% extends 'base/base.html' %}
+{% block title %}{{ heading }} | Pro Legacy{% endblock %}
+{% block page_title %}{{ heading }}{% endblock %}
+{% block content %}
+<div class="page-card admin-panel">
+<form method="post" enctype="multipart/form-data" class="admin-form">
+{% csrf_token %}
+{% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
+{% for field in form %}
+<div class="admin-field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}
+{% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}
+{% for error in field.errors %}<div class="form-errors">{{ error }}</div>{% endfor %}
+</div>
+{% endfor %}
+<div class="admin-actions"><button type="submit" class="admin-btn">Save changes</button><a href="{% url return_url %}" class="admin-btn secondary">Cancel</a></div>
+</form></div>
+{% endblock %}

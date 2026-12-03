@@ -1,0 +1,9 @@
+{% extends 'base/base.html' %}
+{% block page_title %}Roles & Permissions{% endblock %}
+{% block content %}<div class="page-card admin-panel"><div class="admin-heading"><h2>Roles</h2>
+{% if admin_access.roles_create %}<a href="{% url 'roles-create' %}" class="admin-btn">New Role</a>{% endif %}</div>
+<div class="admin-table-scroll"><table class="admin-table"><thead><tr><th>Name</th><th>Description</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+{% for role in roles %}<tr><td>{{ role.name }}</td><td>{{ role.description|truncatechars:80 }}</td><td>{% if role.is_active %}Active{% else %}Inactive{% endif %}</td><td class="admin-actions">
+{% if admin_access.roles_edit %}<a href="{% url 'roles-edit' role.pk %}">Edit</a><a href="{% url 'roles-permissions' role.pk %}">Permissions</a>{% endif %}
+{% if admin_access.roles_deactivate %}<form method="post" action="{% url 'roles-toggle' role.pk %}">{% csrf_token %}<button type="submit" class="admin-link">Toggle status</button></form>{% endif %}
+</td></tr>{% empty %}<tr><td colspan="4">No roles found.</td></tr>{% endfor %}</tbody></table></div></div>{% endblock %}

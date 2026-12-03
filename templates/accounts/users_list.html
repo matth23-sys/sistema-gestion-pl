@@ -1,0 +1,12 @@
+{% extends 'base/base.html' %}
+{% block page_title %}Users{% endblock %}
+{% block content %}
+<div class="page-card admin-panel">
+<div class="admin-heading"><form method="get"><input name="q" aria-label="Search users" value="{{ query }}" placeholder="Search name, email or username"><button class="admin-btn">Search</button></form>
+{% if admin_access.users_create %}<a href="{% url 'users-create' %}" class="admin-btn">New User</a>{% endif %}</div>
+<div class="admin-table-scroll"><table class="admin-table"><thead><tr><th>User</th><th>Email</th><th>Role</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+{% for item in users %}<tr><td>{{ item.get_full_name|default:item.username }} <small>({{ item.username }})</small></td><td>{{ item.email }}</td><td>{{ item.role|default:'Unassigned' }}</td><td>{% if item.is_active %}Active{% else %}Inactive{% endif %}</td><td class="admin-actions">
+{% if admin_access.users_edit %}<a href="{% url 'users-edit' item.pk %}">Edit</a>{% endif %}
+{% if admin_access.users_deactivate and item.pk != request.user.pk and not item.is_superuser %}<form method="post" action="{% url 'users-toggle' item.pk %}">{% csrf_token %}<button class="admin-link" type="submit">{% if item.is_active %}Deactivate{% else %}Activate{% endif %}</button></form>{% endif %}
+</td></tr>{% empty %}<tr><td colspan="5">No users found.</td></tr>{% endfor %}</tbody></table></div></div>
+{% endblock %}

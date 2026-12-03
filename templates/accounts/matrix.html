@@ -1,0 +1,6 @@
+{% extends 'base/base.html' %}
+{% block page_title %}Permissions: {{ role.name }}{% endblock %}
+{% block content %}<div class="page-card admin-panel"><p>Only selected permissions are granted to users assigned to this role. Superusers bypass this matrix.</p>
+<form method="post">{% csrf_token %}
+<div class="matrix-grid">{% for permission in permissions %}<label class="matrix-option"><input type="checkbox" name="permissions" value="{{ permission.code }}" {% if permission.code in assigned %}checked{% endif %}><span><strong>{{ permission.code }}</strong><small>{{ permission.name }}</small></span></label>{% empty %}<p>Run <code>python manage.py sync_permissions</code> to load permission definitions.</p>{% endfor %}</div>
+<div class="admin-actions"><button type="submit" class="admin-btn">Save permissions</button><a href="{% url 'roles-list' %}" class="admin-btn secondary">Cancel</a></div></form></div>{% endblock %}

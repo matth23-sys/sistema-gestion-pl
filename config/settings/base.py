@@ -73,6 +73,7 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "apps.accounts.throttle.SensitivePostThrottle",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
@@ -105,6 +106,9 @@ TEMPLATES = [
                 (
                     "django.contrib.messages.context_processors.messages"
                 ),
+                "apps.accounts.context_processors.administration_permissions",
+                "apps.accounts.context_processors.commercial_permissions",
+                "apps.accounts.context_processors.billing_permissions",
             ],
         },
     },
@@ -166,6 +170,7 @@ AUTH_PASSWORD_VALIDATORS = [
             "django.contrib.auth.password_validation."
             "MinimumLengthValidator"
         ),
+        "OPTIONS": {"min_length": 12},
     },
     {
         "NAME": (
@@ -339,3 +344,38 @@ STORAGES = {
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
     "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
 }
+
+# Secure default session handling; production adds secure transport cookies.
+SESSION_COOKIE_AGE = 60 * 60 * 8
+SESSION_SAVE_EVERY_REQUEST = False
+SESSION_EXPIRE_AT_BROWSER_CLOSE = True
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = 'Lax'
+CSRF_COOKIE_SAMESITE = 'Lax'
+
+# Encryption master key for provider credentials (never store it in PostgreSQL).
+FIELD_ENCRYPTION_KEY = env("FIELD_ENCRYPTION_KEY", default="")
+
+# Fase 4: recurring contract-payment reminders and Stripe cost reconciliation.
+from celery.schedules import crontab
+CELERY_BEAT_SCHEDULE = {
+    'billing-stripe-pending-reconciliation': {
+        'task': 'apps.billing.tasks.reconcile_pending_stripe_payments',
+        'schedule': 30.0,
+    },
+    'billing-due-reminders-daily': {
+        'task': 'apps.billing.tasks.send_due_reminders',
+        'schedule': crontab(hour=9, minute=0),
+    },
+    'billing-financing-reminders-daily': {
+        'task': 'apps.billing.tasks.send_financing_reminders',
+        'schedule': crontab(hour=9, minute=20),
+    },
+    'billing-stripe-cost-reconciliation-daily': {
+        'task': 'apps.billing.tasks.reconcile_stripe_costs',
+        'schedule': crontab(hour=7, minute=30),
+    },
+}
+
+# Optional direct Google Business Profile review link.
+GOOGLE_REVIEW_URL = env('GOOGLE_REVIEW_URL', default='')

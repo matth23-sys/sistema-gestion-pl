@@ -7,3 +7,7 @@ Pillow>=11.0,<12.0
 WeasyPrint>=66,<67
 gunicorn>=23,<24
 whitenoise>=6.9,<7.0
+cryptography>=44,<47
+
+# Official Stripe Python SDK for Checkout, refunds and signed webhooks.
+stripe>=11.0,<20.0

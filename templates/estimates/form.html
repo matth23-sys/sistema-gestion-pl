@@ -1,0 +1,40 @@
+{% extends 'base/base.html' %}
+{% load static %}
+{% block page_title %}{% if estimate %}Edit {{ estimate.number }}{% else %}Create estimate{% endif %}{% endblock %}
+{% block content %}
+<form method="post" class="plg-card plg-form" id="estimate-editor">{% csrf_token %}
+  <h2>Estimate details</h2>
+  {{ form.non_field_errors }}
+  <div class="plg-fields">{% for field in form %}
+    <label>{{ field.label }}{{ field }}{{ field.errors }}{% if field.help_text %}<span class="plg-muted">{{ field.help_text }}</span>{% endif %}</label>
+  {% endfor %}</div>
+  <p class="plg-muted">Select a client and one of their properties. The due date defaults to today on a new estimate; your selected date remains saved.</p>
+  <div class="plg-section-heading"><h2>Items &amp; Materials</h2><button type="button" class="plg-btn" data-add-formset="lines">+ Add item or material</button></div>
+  {{ lines.management_form }}{{ lines.non_form_errors }}
+  <div id="lines-rows">{% for f in lines %}
+    <div class="plg-subcard plg-line-row" data-line-row>
+      <div class="plg-line-title"><strong>Item / Material</strong><button type="button" class="plg-icon-danger" data-remove-line title="Delete this row" aria-label="Delete this row">✕ <span>Delete</span></button></div>
+      <div class="plg-fields">{% for field in f %}{% if field.is_hidden %}{{ field }}{% elif field.name == 'DELETE' %}<span class="plg-delete-hidden">{{ field }}</span>{% else %}<label>{{ field.label }}{{ field }}{{ field.errors }}{% if field.help_text %}<span class="plg-muted">{{ field.help_text }}</span>{% endif %}</label>{% endif %}{% endfor %}</div>
+    </div>
+  {% endfor %}</div>
+  <template id="lines-empty"><div class="plg-subcard plg-line-row" data-line-row>
+    <div class="plg-line-title"><strong>Item / Material</strong><button type="button" class="plg-icon-danger" data-remove-line title="Delete this row" aria-label="Delete this row">✕ <span>Delete</span></button></div>
+    <div class="plg-fields">{% for field in lines.empty_form %}{% if field.is_hidden %}{{ field }}{% elif field.name == 'DELETE' %}<span class="plg-delete-hidden">{{ field }}</span>{% else %}<label>{{ field.label }}{{ field }}{{ field.errors }}{% if field.help_text %}<span class="plg-muted">{{ field.help_text }}</span>{% endif %}</label>{% endif %}{% endfor %}</div>
+  </div></template>
+  <p class="plg-muted">No empty rows are added automatically. Use <strong>+ Add item or material</strong> as many times as necessary. Unit of measure means how the quantity is counted (each, sq ft, hours, etc.).</p>
+  <div class="plg-actions"><button type="submit" class="plg-btn plg-primary">Save estimate</button><a class="plg-btn" href="{% url 'estimate-list' %}">Cancel</a></div>
+</form>
+<script src="{% static 'js/commercial_forms.js' %}?v=20261111-2"></script>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+ const client=document.querySelector('[name="client"]'),property=document.querySelector('[name="property"]');
+ if(!client||!property)return;
+ client.addEventListener('change',async()=>{
+  property.replaceChildren(new Option('Select property',''));
+  if(!client.value)return;
+  try {const r=await fetch('{% url "estimate-properties" %}?client='+encodeURIComponent(client.value));if(!r.ok)return;const data=await r.json();for(const p of data.properties)property.add(new Option(p.name,p.id));}
+  catch(_e){ /* keep the current selection blank on network errors */ }
+ });
+});
+</script>
+{% endblock %}

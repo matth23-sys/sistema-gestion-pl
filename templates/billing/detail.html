@@ -1,0 +1,105 @@
+{% extends 'base/base.html' %}
+{% block title %}{{ account.number }} | Billing{% endblock %}
+{% block page_title %}Contract Billing{% endblock %}
+{% block page_subtitle %}Payments and reminders — Pro Legacy Corp{% endblock %}
+{% block content %}
+<style>
+.b-wrap{max-width:1280px;margin:auto;color:#102137}.b-hero{background:#102137;border-bottom:4px solid #b89352;border-radius:13px;padding:21px 24px;color:#fff}.b-hero h2{margin:5px 0;color:#fff;font-size:24px}.b-hero a{color:#e7cb92}.b-hero p{margin:6px 0}.b-actions{display:flex;gap:10px;flex-wrap:wrap;margin:17px 0}.b-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:#b89352;border:1px solid #b89352;border-radius:8px;padding:10px 14px;color:#102137!important;font:inherit;font-size:13px;font-weight:700;text-decoration:none;cursor:pointer;line-height:1.3;min-height:41px;box-sizing:border-box}.b-btn-secondary{background:#fff;border:1px solid #b8c7d5}.b-btn-dark{background:#102137;color:#fff!important;border-color:#102137}.b-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:17px 0}.b-tile,.b-box{background:#fff;border:1px solid #dbe3ea;border-radius:11px;padding:18px}.b-tile small{display:block;color:#576b7e;font-size:12px;margin-bottom:7px}.b-tile strong{font-size:23px;font-variant-numeric:tabular-nums}.b-box{margin-bottom:15px;overflow-x:auto}.b-box h3{font-size:17px;margin:0 0 15px}.b-box h4{margin:14px 0}.b-box table{border-collapse:collapse;width:100%;min-width:710px}.b-box th,.b-box td{padding:12px 10px;text-align:left;vertical-align:middle;border-bottom:1px solid #e3eaf0}.b-box th{background:#ecf1f5;color:#41566b;font-size:11px;letter-spacing:.3px;text-transform:uppercase}.b-muted{font-size:12px;color:#596b7c}.b-notice{padding:12px 14px;margin:12px 0;background:#f8f3e9;border-left:3px solid #b89352;border-radius:5px;font-size:13px;line-height:1.55}.b-inline{display:inline}.b-actions-cell{display:flex;flex-wrap:wrap;align-items:center;gap:7px;max-width:470px}.b-actions-cell .b-btn{padding:8px 11px;font-size:12px;min-height:36px}.b-linkbar{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.b-linkbar input{width:min(100%,440px);min-width:0;border:1px solid #bdcbd9;border-radius:7px;background:#f9fbfd;padding:10px;font:inherit;font-size:12px}.b-input-copy{cursor:text}.b-message{font-size:12px;color:#287047}.b-tile:last-child{border-bottom:3px solid #b89352}.b-success{color:#277348;font-weight:700}.b-overdue{color:#b43d45;font-weight:700;font-size:12px}@media(max-width:900px){.b-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.b-grid{grid-template-columns:1fr}.b-hero h2{font-size:20px}.b-box{padding:14px}.b-actions .b-btn{flex:1 1 45%}.b-box table{font-size:12px}}
+</style>
+<div class="b-wrap">
+  <div class="b-hero">
+    <div style="font-size:11px;letter-spacing:1px;color:#dfc590;font-weight:700">CONTRACT BILLING</div>
+    <h2>{{ account.number }}</h2>
+    <p class="b-muted" style="color:#e8cf9d">Contract {{ account.contract.number }}</p>
+    <p>{{ account.contract.client.display_name }} · {{ account.contract.property }}</p>
+    <a href="{% url 'contract-detail' account.contract.pk %}">View signed Contract</a>
+  </div>
+
+  <div class="b-grid">
+    <div class="b-tile"><small>Contract total</small><strong>${{ account.agreed_total|floatformat:2 }}</strong></div>
+    <div class="b-tile"><small>Confirmed payments</small><strong>${{ account.confirmed_amount|floatformat:2 }}</strong></div>
+    <div class="b-tile"><small>Refunds</small><strong>${{ account.refunded_amount|floatformat:2 }}</strong></div>
+    <div class="b-tile"><small>Remaining balance</small><strong>${{ account.balance|floatformat:2 }}</strong></div>
+  </div>
+  {% if account.overpaid_amount %}<div class="b-notice">Overpayment detected: ${{ account.overpaid_amount }}. Refund or reconcile it; never hide money received.</div>{% endif %}
+
+  <div class="b-actions" aria-label="Billing quick actions">
+    {% if can_pay %}<a class="b-btn" href="{% url 'billing-payment' account.pk %}">+ Register Payment</a>{% endif %}
+    <a class="b-btn b-btn-secondary" href="{% url 'billing-list' %}">View All Billings</a>
+    {% if can_adjust %}<a class="b-btn b-btn-secondary" href="{% url 'billing-due-edit' account.pk %}">Update Final Due</a>{% endif %}
+    {% if can_finance %}<a class="b-btn b-btn-secondary" href="{% url 'billing-financing' account.pk %}">Financing Tracking</a>{% endif %}
+  </div>
+
+  {% if permanent_payment_url and can_stripe %}
+    <div class="b-box">
+      <h3>Unique payment link for this Contract</h3>
+      <p class="b-muted">Payment emails go to the customer address: <strong>{{ account.contract.client.email|default:"Not configured" }}</strong>. Send Reminder also notifies configured company contacts.</p>
+      <p class="b-muted">This secure link stays the same for this Contract and directs the customer to the next unpaid stage. Stripe Checkout sessions inside it can expire and will be renewed when needed.</p>
+      <div class="b-linkbar">
+        <input class="b-input-copy" id="billing-permanent-link" type="text" readonly value="{{ permanent_payment_url }}" aria-label="Permanent contract payment link">
+        <button type="button" class="b-btn b-btn-dark" data-copy-target="billing-permanent-link">Copy Contract Payment Link</button>
+        <a class="b-btn b-btn-secondary" href="{{ permanent_payment_url }}" target="_blank" rel="noopener noreferrer">Preview Link</a>
+        <span class="b-message" role="status" id="billing-copy-status"></span>
+      </div>
+    </div>
+  {% endif %}
+
+  <div class="b-box">
+    <div style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><h3>Pending Payments</h3>
+    {% if can_adjust %}<a class="b-btn b-btn-secondary" href="{% url 'billing-amounts-edit' account.pk %}">Edit Initial / Final Amounts</a>{% endif %}</div>
+    {% if overdue_alerts %}<div class="b-notice" role="alert" style="border-left-color:#b43645;background:#fff0f1"><strong>Unpaid / Overdue customer alert:</strong>
+      {% for alert in overdue_alerts %}{{ alert.installment.get_kind_display }} · {{ alert.installment.due_date|date:'m/d/Y' }} · ${{ alert.installment.balance|floatformat:2 }} outstanding{% if not forloop.last %}; {% endif %}{% endfor %}
+    </div>{% endif %}
+    <div class="b-notice">Initial payment is taken from the signed Contract. Final due date follows the project completion estimate and can be updated with an audit reason. A Stripe link requests customer approval; it never charges the card automatically.</div>
+    <table>
+      <thead><tr><th>Stage</th><th>Due date</th><th>Scheduled amount</th><th>Received</th><th>Pending</th><th>Actions</th></tr></thead>
+      <tbody>
+      {% for inst in installments %}
+        <tr>
+          <td><strong>{{ inst.get_kind_display }}</strong>{% if inst.is_overdue %}<div class="b-overdue">Overdue</div>{% endif %}</td>
+          <td>{{ inst.due_date|date:'m/d/Y' }}</td>
+          <td>${{ inst.amount|floatformat:2 }}</td>
+          <td>${{ inst.net_received|floatformat:2 }}</td>
+          <td><strong>{% if inst.balance > 0 %}${{ inst.balance|floatformat:2 }}{% else %}<span class="b-success">Paid</span>{% endif %}</strong></td>
+          <td>
+            {% if inst.balance > 0 %}
+              <div class="b-actions-cell">
+                {% if can_stripe and account.contract.payment_method == 'card' %}
+                  <form method="post" class="b-inline" action="{% url 'billing-stripe-checkout' account.pk inst.pk %}">{% csrf_token %}
+                    <input type="hidden" name="send_to_customer" value="1">
+                    <button class="b-btn" type="submit">Generate / Email Stripe Link</button>
+                  </form>
+                  <form method="post" class="b-inline" action="{% url 'billing-stripe-checkout' account.pk inst.pk %}">{% csrf_token %}
+                    <button class="b-btn b-btn-secondary" type="submit">Generate Link Only</button>
+                  </form>
+                {% endif %}
+                {% if can_pay %}
+                  <form method="post" class="b-inline" action="{% url 'billing-remind' account.pk inst.pk %}">{% csrf_token %}<button class="b-btn b-btn-secondary" type="submit">Send Reminder</button></form>
+                {% endif %}
+              </div>
+            {% else %}<span class="b-muted">No payment pending</span>{% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    <p class="b-muted" style="margin:13px 0 0">Automatic reminders: 3 days before due, on the due date and daily after due while unpaid. Overdue alerts are recorded here; email delivery to customer and configured company contacts depends on SMTP and a reachable payment origin. Manual reminders and link emails may be resent at any time. The payment portal stays valid through {{ payment_link_valid_until|date:'m/d/Y' }}.</p>
+  </div>
+
+  {# Keep financial history and adjustments; email audit records remain internal. #}
+  <div class="b-box"><h3>Payment History &amp; Receipts</h3><table><thead><tr><th>Date</th><th>Method</th><th>Applied to</th><th>Amount</th><th>Status</th><th>Processor fee</th><th>Receipt / Refund</th></tr></thead><tbody>
+  {% for p in payments %}<tr><td>{{ p.created_at|date:'m/d/Y H:i' }}</td><td>{{ p.get_method_display }}<br><span class="b-muted">{{ p.reference }}</span></td><td>{{ p.installment.get_kind_display }}</td><td>${{ p.amount }}<br><span class="b-muted">Base ${{ p.base_amount }} · card component ${{ p.surcharge_amount }}</span></td><td>{{ p.get_status_display }}{% if p.status == 'confirmed' %}<br><span class="b-muted">Net ${{ p.net_amount }}</span>{% endif %}</td><td>{% if p.method == 'stripe' and p.status == 'confirmed' %}{% if p.processor_fee_reconciled %}${{ p.processor_fee }}{% else %}Fee pending{% endif %}{% else %}—{% endif %}</td><td>{% if p.status == 'confirmed' %}<a href="{% url 'billing-receipt' account.pk p.pk %}">Download receipt PDF</a>{% if p.proof %}<p><a href="{% url 'billing-payment-proof' account.pk p.pk %}">Download evidence</a></p>{% endif %}{% if can_refund %}<p><a href="{% url 'billing-refund' account.pk p.pk %}">Issue controlled refund</a></p>{% endif %}{% for r in p.refunds.all %}<div class="b-muted">Refund ${{ r.amount }} — {{ r.get_status_display }}</div>{% endfor %}{% endif %}</td></tr>{% empty %}<tr><td colspan="7">No payments yet.</td></tr>{% endfor %}
+  </tbody></table></div>
+  <div class="b-box"><h3>External Financing (separate)</h3>{% if financing %}<p>{{ financing.lender_name }} · ${{ financing.financed_amount }} · {{ financing.term_months }} months · {{ financing.get_status_display }}</p><p class="b-muted">Loan servicing and legal collections remain the lender's responsibility. These lender installments do not add to Pro Legacy Corp's receivable.</p>{% else %}<p>No external financing arrangement recorded.</p>{% endif %}</div>
+  <div class="b-box"><h3>Audited changes</h3>{% if can_adjust %}<a class="b-btn b-btn-secondary" href="{% url 'billing-adjust' account.pk %}">Audited Adjustment</a>{% endif %}<h4>Audited adjustments</h4>{% for a in adjustments %}<p>{{ a.created_at }} · {{ a.amount_delta }} · {{ a.reason }}</p>{% empty %}<p>No adjustments.</p>{% endfor %}</div>
+</div>
+<script>
+(function(){'use strict';document.querySelectorAll('[data-copy-target]').forEach(function(button){button.addEventListener('click',async function(){
+  var input=document.getElementById(button.dataset.copyTarget);if(!input)return;
+  try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(input.value);}else{input.focus();input.select();if(!document.execCommand('copy'))throw Error('Copy failed');}
+    var previous=button.textContent;button.textContent='Copied!';var status=document.getElementById('billing-copy-status');if(status)status.textContent='Link copied to clipboard.';
+    setTimeout(function(){button.textContent=previous;},1600);
+  }catch(e){input.focus();input.select();var status=document.getElementById('billing-copy-status');if(status)status.textContent='Select the highlighted link and press Ctrl+C.';}
+});});})();
+</script>
+{% endblock %}

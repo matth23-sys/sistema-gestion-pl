@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"></head>
+<body style="margin:0;background:#eef2f6;font-family:Arial,Helvetica,sans-serif;color:#14283f">
+<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="padding:28px 8px"><tr><td align="center">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#ffffff;border-radius:12px;overflow:hidden;border:1px solid #dce3eb">
+<tr><td style="background:#102137;color:#ffffff;padding:24px 28px;border-bottom:4px solid #b89352">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td width="72%" style="width:72%;vertical-align:middle;word-break:break-word"><div style="font-size:22px;font-weight:bold">{{ company.name|default:'Pro Legacy Corp' }}</div><div style="font-size:12px;letter-spacing:1px;color:#dfc590;margin-top:7px">PAYMENT CONFIRMATION</div></td>
+{% if logo_cid %}<td width="28%" align="right" style="width:28%;vertical-align:middle;padding-left:8px"><img src="cid:{{ logo_cid }}" alt="Company logo" width="100" style="display:block;max-width:100px;max-height:72px;width:auto;height:auto;margin-left:auto;border:0"></td>{% endif %}</tr></table></td></tr>
+<tr><td style="padding:28px"><p style="margin:0 0 12px 0;font-size:15px;font-weight:bold;color:#102137">Hi {{ contract.client.display_name }},</p>
+<p style="margin:0 0 22px 0;font-size:14px;line-height:1.65;color:#334155">We’re writing to confirm that your recent payment for contract <strong>{{ contract.number }}</strong> has been received and posted to your account.</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f8fafc;border:1px solid #dce3eb;border-top:3px solid #b89352;border-radius:8px;margin-bottom:20px"><tr><td style="padding:16px 20px"><div style="font-size:11px;font-weight:bold;letter-spacing:1px;text-transform:uppercase;color:#64748b">Amount Received</div><div style="font-size:26px;font-weight:bold;color:#102137;margin-top:4px">${{ payment.amount|floatformat:2 }}</div><div style="font-size:12px;color:#64748b;margin-top:4px">Confirmed on {{ payment.confirmed_at|date:'m/d/Y H:i' }}</div></td></tr></table>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;font-size:14px;margin-bottom:20px">
+<tr><td style="padding:10px 4px;border-bottom:1px solid #e2e8f0;color:#64748b">Contract</td><td align="right" style="padding:10px 4px;border-bottom:1px solid #e2e8f0;font-weight:bold;color:#102137">{{ contract.number }}</td></tr>
+<tr><td style="padding:10px 4px;border-bottom:1px solid #e2e8f0;color:#64748b">Customer</td><td align="right" style="padding:10px 4px;border-bottom:1px solid #e2e8f0;color:#14283f">{{ contract.client.display_name }}</td></tr>
+<tr><td style="padding:10px 4px;border-bottom:1px solid #e2e8f0;color:#64748b">Payment method</td><td align="right" style="padding:10px 4px;border-bottom:1px solid #e2e8f0;color:#14283f">{{ payment.get_method_display }}</td></tr>
+<tr><td style="padding:10px 4px;border-bottom:1px solid #e2e8f0;color:#64748b">Reference</td><td align="right" style="padding:10px 4px;border-bottom:1px solid #e2e8f0;color:#14283f">{{ payment.reference|default:'Internal record' }}</td></tr>
+<tr><td style="padding:12px 4px;color:#102137;font-weight:bold">Remaining contract balance</td><td align="right" style="padding:12px 4px;font-weight:bold;color:#102137;font-size:15px">${{ account.balance|floatformat:2 }}</td></tr></table>
+<div style="background:#f7f2e7;border-left:3px solid #b89352;padding:13px 16px;border-radius:0 6px 6px 0;font-size:13px;line-height:1.55;color:#14283f;margin-bottom:20px">Thank you. Your payment receipt is attached as a PDF. For assistance, please contact our office.</div>
+<p style="margin:0;font-size:13px;color:#637184">Questions? Call (845) 504-7219</p></td></tr>
+<tr><td style="background:#102137;color:#e9dfc7;text-align:center;padding:18px 24px;font-size:12px">Quality Work. Lasting Protection. Service You Can Trust.<br>Pro Legacy Corp · (845) 504-7219</td></tr>
+</table></td></tr></table></body></html>

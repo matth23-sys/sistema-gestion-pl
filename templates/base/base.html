@@ -1,4 +1,4 @@
-{% load static %}
+{% load static company_branding %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -20,6 +20,10 @@
         href="{% static 'css/app.css' %}"
     >
 
+    <link rel="stylesheet" href="{% static 'css/admin_core.css' %}">
+    <link rel="stylesheet" href="{% static 'css/commercial.css' %}">
+    <link rel="stylesheet" href="{% static 'css/sidebar_branding.css' %}">
+    <link rel="stylesheet" href="{% static 'css/phase6.css' %}">
     {% block extra_css %}{% endblock %}
 </head>
 
@@ -30,65 +34,65 @@
     <aside class="sidebar" id="sidebar">
 
         <div class="sidebar-brand">
-
-            <div class="brand-mark">
-                PL
-            </div>
-
-            <div class="brand-text">
-                <strong>PRO LEGACY</strong>
-                <span>Management System</span>
-            </div>
-
+            {% url 'company-brand-logo' as brand_logo_url %}
+            {% if brand_logo_url %}
+                <img class="sidebar-company-logo" src="{{ brand_logo_url }}" alt="Pro Legacy Corp">
+            {% else %}
+                {% company_logo_data as brand_logo %}
+                {% if brand_logo %}<img class="sidebar-company-logo" src="{{ brand_logo }}" alt="Pro Legacy Corp">{% else %}<strong class="sidebar-brand-name">PRO LEGACY CORP</strong>{% endif %}
+            {% endif %}
+            <div class="brand-text"><span>Management System</span></div>
         </div>
-
 
         <nav class="sidebar-nav">
 
-            <a href="/" class="nav-item active">
-                <span>Dashboard</span>
+            <a href="/" class="nav-item{% if request.path == "/" %} active{% endif %}">
+                {% include "base/nav_icon.html" with icon="dashboard" only %}<span>Dashboard</span>
             </a>
 
             <div class="nav-label">
                 MANAGEMENT
             </div>
 
-            <a href="#" class="nav-item">
-                <span>Clients</span>
-            </a>
+            {% if commercial_access.clients_view %}<a href="{% url 'client-list' %}" class="nav-item{% if request.path|slice:":9" == "/clients/" %} active{% endif %}">
+                {% include "base/nav_icon.html" with icon="clients" only %}<span>Clients</span>
+            </a>{% endif %}
 
-            <a href="#" class="nav-item">
-                <span>Estimates</span>
-            </a>
+            {% if commercial_access.estimates_view %}<a href="{% url 'estimate-list' %}" class="nav-item{% if request.path|slice:":11" == "/estimates/" %} active{% endif %}">
+                {% include "base/nav_icon.html" with icon="estimates" only %}<span>Estimates</span>
+            </a>{% endif %}
 
-            <a href="#" class="nav-item">
-                <span>Contracts</span>
-            </a>
+            {% if commercial_access.estimates_view %}<a href="{% url 'invoice-readonly-list' %}" class="nav-item{% if request.path|slice:":10" == "/invoices/" %} active{% endif %}">
+                {% include "base/nav_icon.html" with icon="invoices" only %}<span>Invoices</span>
+            </a>{% endif %}
 
-            <a href="#" class="nav-item">
-                <span>Projects</span>
-            </a>
+            {% if commercial_access.contracts_view %}<a href="{% url 'contract-list' %}" class="nav-item{% if request.path|slice:":11" == "/contracts/" %} active{% endif %}">
+                {% include "base/nav_icon.html" with icon="contracts" only %}<span>Contracts</span>
+            </a>{% endif %}
 
-            <a href="#" class="nav-item">
-                <span>Invoices</span>
-            </a>
 
 
             <div class="nav-label">
                 FINANCE
             </div>
 
-            <a href="#" class="nav-item">
-                <span>Billing</span>
-            </a>
+            {% if billing_access.billing_view %}<a href="{% url 'billing-list' %}" class="nav-item{% if request.path|slice:":9" == "/billing/" %} active{% endif %}">
+                {% include "base/nav_icon.html" with icon="billing" only %}<span>Billing / Payments</span>
+            </a>{% endif %}
 
 
             <div class="nav-label">
                 CUSTOMER
             </div>
 
-            <a href="#" class="nav-item">
-                <span>Review Requests</span>
+            {% if admin_access.reviews_view %}<a href="{% url 'review-requests' %}" class="nav-item{% if request.path|slice:':9' == '/reviews/' %} active{% endif %}">
+                {% include "base/nav_icon.html" with icon="reviews" only %}<span>Review Requests</span>
+            </a>{% endif %}
+            <a href="{% url 'appointments' %}" class="nav-item{% if request.path|slice:':14' == '/appointments/' %} active{% endif %}">
+                {% include "base/nav_icon.html" with icon="appointments" only %}<span>Appointments</span>
+            </a>
+            <a href="{% url 'my-profile' %}" class="nav-item{% if request.path|slice:':9' == '/profile/' %} active{% endif %}">
+                {% include "base/nav_icon.html" with icon="profile" only %}<span>My Profile</span>
             </a>
 
 
@@ -96,21 +100,12 @@
                 ADMINISTRATION
             </div>
 
-            <a href="#" class="nav-item">
-                <span>Users</span>
-            </a>
+            {% if admin_access.users_view %}<a href="{% url 'users-list' %}" class="nav-item{% if request.path|slice:":14" == "/manage/users/" %} active{% endif %}">{% include "base/nav_icon.html" with icon="users" only %}<span>Users</span></a>{% endif %}
 
-            <a href="#" class="nav-item">
-                <span>Roles & Permissions</span>
-            </a>
+            {% if admin_access.roles_view %}<a href="{% url 'roles-list' %}" class="nav-item{% if request.path|slice:":14" == "/manage/roles/" %} active{% endif %}">{% include "base/nav_icon.html" with icon="roles" only %}<span>Roles & Permissions</span></a>{% endif %}
 
-            <a href="#" class="nav-item">
-                <span>Activity Log</span>
-            </a>
 
-            <a href="#" class="nav-item">
-                <span>Settings</span>
-            </a>
+            {% if admin_access.settings_view %}<a href="{% url 'settings-home' %}" class="nav-item{% if request.path|slice:":17" == "/manage/settings/" %} active{% endif %}">{% include "base/nav_icon.html" with icon="settings" only %}<span>Settings</span></a>{% endif %}
 
             <form
                 method="post"
@@ -124,7 +119,7 @@
                     type="submit"
                     class="nav-item logout-button"
                 >
-                    Sign Out
+                    {% include "base/nav_icon.html" with icon="logout" only %}<span>Sign Out</span>
                 </button>
 
             </form>
@@ -170,9 +165,7 @@
 
                 {% if request.user.is_authenticated %}
 
-                    <div class="user-avatar">
-                        {{ request.user.first_name|first|default:"A" }}
-                    </div>
+                    <a href="{% url 'my-profile' %}" class="user-avatar" title="My Profile"><img src="{% url 'profile-avatar' %}" alt="My profile" style="width:100%;height:100%;border-radius:50%;object-fit:cover"></a>
 
                     <div class="user-information">
 

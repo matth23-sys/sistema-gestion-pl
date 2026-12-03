@@ -1,0 +1,51 @@
+{% extends 'base/base.html' %}
+{% load static %}
+{% block title %}{{ contract.number }}{% endblock %}
+{% block page_title %}Contracts{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'css/commercial_registry_v7.css' %}">{% endblock %}
+{% block content %}
+<style>
+.plg-contract-detail .contract-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 18px}
+.plg-contract-detail .contract-actions form,.plg-contract-detail .contract-cancel form{margin:0}
+.plg-contract-detail .btn{display:inline-flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;min-height:42px;padding:10px 15px;border:1px solid #b89352;border-radius:7px;color:#14283f;background:white;font:inherit;font-weight:700;cursor:pointer;max-width:100%;white-space:normal}
+.plg-contract-detail .btn-primary{background:#14283f;color:white}
+.plg-contract-detail .btn:hover{background:#f0f4f8;color:#14283f}.plg-contract-detail .btn-primary:hover{background:#254765;color:white}
+.plg-contract-detail .contract-summary{background:white;border:1px solid #dce3eb;border-left:4px solid #b89352;border-radius:10px;padding:16px 20px;margin:0 0 15px;overflow-wrap:anywhere}
+.plg-contract-detail .contract-summary h2{font-size:23px;color:#14283f;margin:0 0 8px}.plg-contract-detail .contract-summary p{margin:0}
+.plg-contract-detail>h2{color:#14283f;font-size:20px;margin-top:28px}
+.plg-contract-detail .contract-table-scroll{max-width:100%;overflow-x:auto;border-radius:10px}
+.plg-contract-detail table{width:100%;min-width:540px;border-collapse:collapse;background:white}
+.plg-contract-detail th{background:#edf2f6;color:#42566a;font-size:12px;text-transform:uppercase;letter-spacing:.6px;text-align:left;padding:13px}
+.plg-contract-detail td{border-bottom:1px solid #e7ecf0;padding:13px;overflow-wrap:anywhere}.plg-contract-detail a{font-weight:700}
+.plg-contract-detail .contract-cancel{background:#fff;border:1px solid #e2e8f0;border-radius:9px;padding:16px;margin:28px 0 0}
+.plg-contract-detail .contract-cancel-fields{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.plg-contract-detail .contract-cancel-fields input{flex:1 1 240px;min-width:0;max-width:540px;width:100%;padding:10px;border:1px solid #cad4e0;border-radius:6px;font:inherit}
+.plg-contract-detail .contract-danger{border-color:#b43645;color:#a92f42}.plg-contract-detail .contract-danger:hover{background:#fff4f5;color:#a92f42}
+@media(max-width:630px){.plg-contract-detail .contract-actions>*{width:100%}.plg-contract-detail .contract-actions form .btn,.plg-contract-detail .contract-actions>form>button,.plg-contract-detail .contract-cancel-fields .btn{width:100%}.plg-contract-detail .contract-cancel-fields input{max-width:none}.plg-contract-detail .contract-summary{padding:14px}.plg-contract-detail .contract-summary h2{font-size:19px}}
+</style>
+<div class="plg-reg plg-contract-detail">
+{% url 'contract-create' as create_url %}{% with module_title='Contracts' module_description='Contracts, signatures and approval tracking' active_module='contracts' create_label='New Contract' %}{% include 'components/commercial_registry_header.html' %}{% endwith %}
+<form method="get" action="{% url 'contract-list' %}" class="plg-reg-filters"><label>Number or customer<input type="search" name="q" placeholder="Contract number or customer"></label><label>Status<select name="status"><option value="">All statuses</option>{% for value,label in contract.STATUSES %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select></label><button class="plg-reg-btn" type="submit">Search</button><a class="plg-reg-btn light" href="{% url 'contract-list' %}">Clear</a></form>
+<div class="contract-actions" aria-label="Contract actions">
+{% if contract.status == 'signed' and can_billing %}
+{% if contract.billing_account %}<a class="btn btn-primary" href="{% url 'billing-detail' contract.billing_account.pk %}">View Contract Billing</a>
+{% elif can_create_billing %}<form method="post" action="{% url 'billing-create' %}">{% csrf_token %}<input type="hidden" name="contract" value="{{ contract.pk }}"><button class="btn btn-primary" type="submit">Create Billing for this Contract</button></form>{% endif %}
+{% endif %}
+{% if contract.status == 'signed' and can_invoice %}<form action="{% url 'invoice-from-contract' contract.pk %}" method="post">{% csrf_token %}<button class="btn" type="submit">Create / Open Documentary Invoice</button></form>{% endif %}
+{% if contract.source_invoice %}<a class="btn" href="{% url 'invoice-readonly-detail' contract.source_invoice_id %}">Source Invoice</a>{% endif %}{% if can_edit and contract.status == 'draft' %}<a class="btn" href="{% url 'contract-edit' contract.pk %}">Edit Contract</a>{% endif %}{% if can_send and contract.status == 'draft' or can_send and contract.status == 'sent' %}<a class="btn btn-primary" href="{% url 'contract-send-preview' contract.pk %}">Review &amp; Send Email</a>{% endif %}{% if can_edit and contract.status == 'changes_requested' %}<form method="post" action="{% url 'contract-reopen' contract.pk %}">{% csrf_token %}<button class="btn" type="submit">Reopen Draft for Changes</button></form>{% endif %}
+</div>
+<section class="contract-summary"><h2>{{ contract.number }} · {{ contract.get_status_display }}</h2><p>{{ contract.client.display_name }} · {{ contract.property }} · Total <b>${{ contract.total }}</b></p></section><div style="background:white;border:1px solid #dce3eb;padding:17px;border-radius:12px;margin:15px 0"><h2>Contract PDF Preview</h2><iframe src="{% url 'contract-preview' contract.pk %}" title="Contract PDF" style="height:620px;max-height:75vh;width:100%;border:1px solid #dce3eb" loading="lazy"></iframe><p><a href="{% url 'contract-preview' contract.pk %}" target="_blank" rel="noopener noreferrer">Open PDF in new tab</a></p></div>
+<h2>Contract Versions</h2><div class="contract-table-scroll"><table class="table"><thead><tr><th>Version</th><th>Created</th><th>Signature</th><th>PDF</th></tr></thead><tbody>{% for version in versions %}<tr><td>v{{ version.number }}</td><td>{{ version.created_at }}</td><td>{% if version.accepted_at %}Signed {{ version.accepted_at }} by {{ version.signer_name }}{% else %}Awaiting signature{% endif %}</td><td>{% if can_download %}<a href="{% url 'contract-pdf' contract.pk version.pk %}">Download PDF</a>{% endif %}</td></tr>{% empty %}<tr><td colspan="4">A version will be archived at first send.</td></tr>{% endfor %}</tbody></table></div>
+<h2>Customer Responses</h2><div class="contract-table-scroll"><table class="table"><thead><tr><th>Recipient</th><th>Version</th><th>Decision</th><th>Comments</th></tr></thead><tbody>{% for link in links %}<tr><td>{{ link.recipient_email }}</td><td>v{{ link.contract_version.number }}</td><td>{{ link.get_decision_display|default:'Pending' }}</td><td>{{ link.change_request|default:'—' }}</td></tr>{% empty %}<tr><td colspan="4">Not yet sent.</td></tr>{% endfor %}</tbody></table></div>
+{% if can_edit and contract.status != 'void' %}
+<section class="contract-cancel" aria-label="Cancel contract">
+  <form action="{% url 'contract-cancel' contract.pk %}" method="post" onsubmit="return confirm('Cancel this Contract? This action is audited and cannot be undone from this page.');">
+    {% csrf_token %}
+    <label for="cancel-reason" style="display:block;font-weight:600;margin-bottom:6px">Cancel Contract (requires reason; unavailable when linked to an Invoice or confirmed payment)</label>
+    <div class="contract-cancel-fields"><input type="text" name="reason" id="cancel-reason" required minlength="5" maxlength="1500" placeholder="Reason for cancellation">
+    <button type="submit" class="btn contract-danger">Cancel Contract</button></div>
+  </form>
+</section>
+{% endif %}
+</div>
+{% endblock %}

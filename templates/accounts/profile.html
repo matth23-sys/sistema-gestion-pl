@@ -1,0 +1,10 @@
+{% extends 'base/base.html' %}
+{% block title %}My Profile | Pro Legacy{% endblock %}{% block page_title %}My Profile{% endblock %}{% block page_subtitle %}Personal details and account security{% endblock %}
+{% block content %}
+<div class="p6-grid">
+<section class="p6-panel"><div class="p6-profile"><img src="{% url 'profile-avatar' %}" alt="Profile photo"><div><h2>{{ request.user.get_full_name|default:request.user.username }}</h2><p>{{ request.user.email }}</p><span class="p6-tag">{{ request.user.role|default:'Account' }}</span></div></div>
+<form method="post" enctype="multipart/form-data" class="p6-form">{% csrf_token %}{{ form.as_p }}<button class="p6-button" type="submit">Save profile</button></form></section>
+<section class="p6-panel"><p class="p6-eyebrow">ACCOUNT SECURITY</p><h2>Verify sensitive changes</h2><p>Changing your password or email requires your current password and a one-time code sent to your registered email. For an email change, verify the new mailbox too.</p>
+<form method="post" action="{% url 'profile-start' %}" class="p6-form">{% csrf_token %}{{ start_form.as_p }}<button class="p6-button" type="submit">Send verification code</button></form>
+{% if challenge %}<hr><h3>Confirm {{ challenge.get_purpose_display }}</h3><p>Code expires in 5 minutes; maximum five attempts.</p><form method="post" action="{% url 'profile-confirm' %}" class="p6-form">{% csrf_token %}<p>{{ confirm_form.code.label_tag }}{{ confirm_form.code }}</p>{% if challenge.purpose == 'email' %}<p>{{ confirm_form.new_email_code.label_tag }}{{ confirm_form.new_email_code }}</p>{% else %}<p>{{ confirm_form.new_password.label_tag }}{{ confirm_form.new_password }}</p><p>{{ confirm_form.confirm_password.label_tag }}{{ confirm_form.confirm_password }}</p>{% endif %}<button class="p6-button" type="submit">Verify and save</button></form>{% endif %}</section></div>
+{% endblock %}

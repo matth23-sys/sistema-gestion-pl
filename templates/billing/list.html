@@ -1,0 +1,15 @@
+{% extends 'base/base.html' %}
+{% block title %}Contract Billing | Pro Legacy Corp{% endblock %}
+{% block page_title %}Billing & Payments{% endblock %}
+{% block page_subtitle %}Receivables exist only for signed Contracts{% endblock %}
+{% block content %}
+<style>
+.b-wrap{max-width:1300px;margin:auto}.b-hero{padding:24px;border-radius:13px;background:#102137;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:4px solid #b89352}.b-hero h2{color:#fff;margin:0}.b-btn{display:inline-block;border-radius:8px;background:#c5a059;color:#102137!important;font-weight:700;padding:10px 15px;text-decoration:none;border:0;cursor:pointer}.b-panel{background:#fff;border:1px solid #dae2eb;border-radius:12px;padding:22px;margin-top:16px}.b-panel input{padding:11px;border:1px solid #cad4df;border-radius:7px;max-width:430px;width:100%}.b-panel table{width:100%;border-collapse:collapse;margin-top:15px}.b-panel th,.b-panel td{padding:12px;text-align:left;border-bottom:1px solid #e4ebf1}.b-panel th{background:#f0f4f8;color:#3a5065}.b-numeric{font-variant-numeric:tabular-nums;white-space:nowrap}@media(max-width:720px){.b-panel{overflow-x:auto}}
+</style>
+<div class="b-wrap"><div class="b-hero"><h2>Contract Billing</h2>{% if can_create %}<a class="b-btn" href="{% url 'billing-create' %}">+ New Billing</a>{% endif %}</div>
+<div class="b-panel">{% if overdue_alert_count %}<p style="background:#fff0f1;border-left:4px solid #b43645;padding:12px"><strong>Overdue payment alerts:</strong> {{ overdue_alert_count }} installment(s) are past due. Open the associated Billing records to review amounts and resend reminders.</p>{% endif %}<form method="get" style="display:flex;gap:9px;align-items:center;flex-wrap:wrap"><input type="search" name="q" value="{{ q }}" placeholder="Billing / Contract # or customer" aria-label="Search Billings by contract and customer"><button class="b-btn" type="submit">Search</button></form>
+<table><thead><tr><th>Billing</th><th>Contract</th><th>Customer</th><th>Original amount</th><th>Net received</th><th>Balance</th><th>Action</th></tr></thead><tbody>
+{% for obj in page %}<tr><td><strong>{{ obj.number }}</strong></td><td>{{ obj.contract.number }}</td><td>{{ obj.contract.client.display_name }}</td><td class="b-numeric">${{ obj.agreed_total }}</td><td class="b-numeric">${{ obj.net_received }}</td><td class="b-numeric"><strong>${{ obj.balance }}</strong></td><td><a href="{% url 'billing-detail' obj.pk %}">Open Billing</a></td></tr>
+{% empty %}<tr><td colspan="7">No Billing records. A signed contract is required to create one.</td></tr>{% endfor %}
+</tbody></table><div style="margin-top:15px;display:flex;gap:12px">{% if page.has_previous %}<a href="?q={{ q|urlencode }}&page={{ page.previous_page_number }}">Previous</a>{% endif %}<span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>{% if page.has_next %}<a href="?q={{ q|urlencode }}&page={{ page.next_page_number }}">Next</a>{% endif %}</div></div></div>
+{% endblock %}

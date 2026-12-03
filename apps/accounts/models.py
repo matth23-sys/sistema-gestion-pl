@@ -149,3 +149,24 @@ class User(AbstractUser):
             return full_name
 
         return self.username
+
+class UserProfile(models.Model):
+    user = models.OneToOneField('accounts.User', on_delete=models.CASCADE, related_name='personal_profile')
+    # Only normalized JPEG bytes are stored by the authenticated avatar endpoint.
+    avatar = models.BinaryField(blank=True, default=bytes, editable=False)
+
+
+class ProfileChallenge(models.Model):
+    user = models.OneToOneField('accounts.User', on_delete=models.CASCADE, related_name='profile_challenge')
+    purpose = models.CharField(max_length=12, choices=[('password', 'Password'), ('email', 'Email')])
+    nonce = models.CharField(max_length=64)
+    session_binding = models.CharField(max_length=64)
+    old_email = models.EmailField()
+    new_email = models.EmailField(blank=True)
+    old_code_hash = models.CharField(max_length=64)
+    new_code_hash = models.CharField(max_length=64, blank=True)
+    password_binding = models.CharField(max_length=64)
+    created_at = models.DateTimeField()
+    expires_at = models.DateTimeField()
+    attempts = models.PositiveSmallIntegerField(default=0)
+    consumed = models.BooleanField(default=False)

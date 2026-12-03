@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="same-origin"><meta name="robots" content="noindex,nofollow,noarchive">
+<title>Review &amp; Sign · Pro Legacy Corp</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef2f7;color:#102137;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.55}
+main{max-width:1030px;margin:28px auto 50px;background:#fff;border-radius:15px;overflow:hidden;box-shadow:0 16px 45px rgba(16,33,55,.08)}
+header{background:#102137;color:#fff;padding:29px 35px;border-bottom:5px solid #b89352;display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}
+header h1{font-size:28px;margin:0 0 6px;letter-spacing:.4px}header p{color:#dfc590;margin:0;font-size:13px;overflow-wrap:anywhere}
+header .mark{font-size:11px;text-transform:uppercase;letter-spacing:1.1px;border:1px solid #b89352;border-radius:20px;padding:8px 12px;color:#f3ddb6}
+.content{padding:27px 35px 35px}.lead{color:#576b7b;margin:0 0 20px}.content h2{font-size:22px;margin:0 0 10px}
+.pdf-panel{background:#f7f9fb;border:1px solid #dce4ed;border-radius:12px;padding:16px;margin:22px 0}.pdf-panel h3{margin:0 0 10px;font-size:15px;color:#14283f}.pdf-panel iframe{display:block;width:100%;height:min(68vh,680px);border:1px solid #cfdae5;background:#fff;border-radius:6px}.pdf-link{display:inline-block;margin-top:12px;color:#123f70;font-weight:700}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px}.field label,.field>span{display:block;font-size:13px;font-weight:700;margin-bottom:7px;color:#30475f}
+input[type=text],input[type=email],textarea{width:100%;min-width:0;display:block;border:1px solid #bacada;border-radius:8px;background:#fff;padding:13px 14px;color:#102137;font:inherit;min-height:47px}
+input:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:3px solid #c5a059;outline-offset:2px}
+.signature-wrap{margin:19px 0 10px}.signature-pad{border:1px solid #a5b7c9;border-radius:9px;overflow:hidden;max-width:660px;background:#fff}.signature-pad canvas{width:100%;height:auto;aspect-ratio:600 / 170;display:block;touch-action:none;cursor:crosshair}
+.consent-row{display:flex;align-items:flex-start;gap:11px;margin:21px 0;color:#2c4056;font-size:13px;line-height:1.6}.consent-row input{width:19px;height:19px;flex:0 0 19px;margin:3px 0 0;accent-color:#b89352}
+.actions{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:20px}.btn{border:1px solid #102137;border-radius:9px;padding:13px 22px;min-height:47px;font:inherit;font-size:14px;font-weight:800;cursor:pointer;background:#102137;color:#fff;transition:background .2s,transform .2s}.btn:hover{transform:translateY(-1px);background:#214362}.btn-gold{background:#b89352!important;border-color:#b89352!important;color:#102137!important}.btn-gold:hover{background:#d0aa69!important}.btn-outline{background:#fff;color:#102137;border-color:#b89352}.btn-outline:hover{background:#f8f2e7;color:#102137}.btn-clear{padding:9px 15px;font-size:12px;background:#fff;color:#102137;border-color:#cbd6e1}
+.change-box{display:none;margin-top:24px;padding:20px;background:#f8fafc;border:1px solid #d9e3eb;border-left:4px solid #b89352;border-radius:9px}.change-box textarea{min-height:145px;resize:vertical}.notice{background:#f7f0df;border-left:4px solid #b89352;color:#31445a;padding:15px 17px;border-radius:6px;margin:16px 0}.error{background:#fff1f2;border-left:4px solid #b42337;color:#922436;padding:15px 17px;border-radius:6px}
+@media(max-width:720px){main{margin:0 0 16px;border-radius:0}.content{padding:19px 16px 28px}header{padding:23px 18px}header h1{font-size:23px}.fields{grid-template-columns:1fr}.pdf-panel{padding:9px}.pdf-panel iframe{height:52vh}.actions .btn{flex:1 1 auto}}@media(prefers-reduced-motion:reduce){.btn{transition:none}}
+</style></head><body><main>
+<header><div><h1>PRO LEGACY CORP</h1><p>HOME IMPROVEMENT AGREEMENT · {{ link.contract_version.contract.number }} · Version {{ link.contract_version.number }}</p></div><div class="mark">Secure Contract Review</div></header>
+<div class="content"><h2>{{ link.contract_version.contract.title }}</h2>
+{% if link.decision == 'signed' %}<p class="notice" role="status">Your agreement has been signed and archived. A signed PDF copy will be sent to the email address used for this agreement.</p>
+{% elif link.decision == 'changes' %}<p class="notice" role="status">Your request for changes was received. Our team will contact you with the revised agreement.</p>
+{% elif expired %}<p class="notice" role="status">This secure link has expired. Please contact Pro Legacy Corp for a new link.</p>
+{% else %}<p class="lead">Review the complete PDF, then sign securely or request changes. Your signature is final once submitted.</p>{% endif %}
+<div class="pdf-panel"><h3>Review the complete agreement</h3><iframe src="{% url 'contract-public-pdf' token %}#toolbar=1" title="Complete contract PDF" loading="lazy"></iframe><a class="pdf-link" href="{% url 'contract-public-pdf' token %}" target="_blank" rel="noopener noreferrer">Open PDF separately</a></div>
+{% if not link.decision and not expired %}
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+<form method="post" id="sign-form" novalidate>{% csrf_token %}
+<input type="hidden" name="signature_image" id="signature-image">
+<div class="fields"><div class="field"><label for="signer-name">Full legal name</label><input id="signer-name" name="signer_name" type="text" maxlength="200" autocomplete="name" required></div>
+<div class="field"><label for="signer-email">Email used to receive this agreement</label><input id="signer-email" name="signer_email" type="email" value="{{ link.recipient_email }}" autocomplete="email" required></div></div>
+<div class="signature-wrap"><div class="field"><span id="signature-label">Draw your signature below</span></div><div class="signature-pad"><canvas id="signature" width="600" height="170" role="img" aria-label="Draw your signature using a mouse, pen or touch"></canvas></div><button type="button" class="btn btn-clear" id="clear-signature">Clear Signature</button></div>
+<label class="consent-row"><input type="checkbox" name="consent" id="sign-consent" required><span>I have reviewed the entire contract and agree to its terms. By signing electronically, I intend to sign this agreement and consent to electronic records.</span></label>
+<div class="actions"><button type="submit" name="action" value="sign" id="sign-button" class="btn btn-gold">Sign Contract</button><button type="button" id="change-button" class="btn btn-outline">Request Changes</button></div>
+<section class="change-box" id="changes"><div class="field"><label for="change-request">What should we change? (5–3000 characters)</label><textarea id="change-request" name="change_request" minlength="5" maxlength="3000" placeholder="Describe the requested changes"></textarea></div><div class="actions"><button type="submit" name="action" value="changes" class="btn" formnovalidate>Send Change Request</button><button type="button" class="btn btn-outline" id="cancel-change">Cancel</button></div></section>
+</form>
+<script>
+(function(){'use strict';
+ const canvas=document.getElementById('signature'),ctx=canvas.getContext('2d');let drawing=false,ink=false;
+ ctx.strokeStyle='#102137';ctx.lineWidth=2.7;ctx.lineCap='round';ctx.lineJoin='round';
+ function coords(e){const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height}}
+ canvas.addEventListener('pointerdown',e=>{drawing=true;ink=true;canvas.setPointerCapture(e.pointerId);const pt=coords(e);ctx.beginPath();ctx.moveTo(pt.x,pt.y);ctx.lineTo(pt.x+0.2,pt.y+0.2);ctx.stroke()});
+ canvas.addEventListener('pointermove',e=>{if(!drawing)return;const pt=coords(e);ctx.lineTo(pt.x,pt.y);ctx.stroke()});
+ canvas.addEventListener('pointerup',()=>drawing=false);canvas.addEventListener('pointercancel',()=>drawing=false);
+ document.getElementById('clear-signature').addEventListener('click',()=>{ctx.clearRect(0,0,canvas.width,canvas.height);ink=false});
+ const changes=document.getElementById('changes');
+ function toggleChange(open){changes.style.display=open?'block':'none';if(open)changes.scrollIntoView({behavior:'smooth',block:'nearest'})}
+ document.getElementById('change-button').addEventListener('click',()=>toggleChange(true));
+ document.getElementById('cancel-change').addEventListener('click',()=>toggleChange(false));
+ if(new URLSearchParams(window.location.search).get('intent')==='changes')toggleChange(true);
+ document.getElementById('sign-form').addEventListener('submit',e=>{
+  if(e.submitter?.value==='sign'){
+   if(!document.getElementById('signer-name').value.trim()||!document.getElementById('signer-email').checkValidity()||!document.getElementById('sign-consent').checked){e.preventDefault();alert('Name, matching email and consent are required.');return}
+   if(!ink){e.preventDefault();alert('Please draw your signature.');return}
+   if(!confirm('Sign and accept this contract? This action cannot be undone.')){e.preventDefault();return}
+   document.getElementById('signature-image').value=canvas.toDataURL('image/png');
+  }else if(e.submitter?.value==='changes'){
+   const text=document.getElementById('change-request').value.trim();
+   if(text.length<5||text.length>3000){e.preventDefault();alert('Describe the requested changes (5–3000 characters).')}
+  }
+ });
+})();
+</script>
+{% endif %}</div></main></body></html>

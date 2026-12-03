@@ -1,0 +1,32 @@
+{% extends 'base/base.html' %}
+{% block title %}Register Payment{% endblock %}
+{% block page_title %}Register Payment{% endblock %}
+{% block page_subtitle %}Contract-only payment — Pro Legacy Corp{% endblock %}
+{% block content %}
+<style>
+.bp-wrap{max-width:860px;margin:auto;color:#102137}.bp-card{background:#fff;border:1px solid #dce4eb;border-radius:12px;padding:23px;margin-bottom:14px}.bp-card h2{margin:0 0 10px;font-size:20px}.bp-card p{margin:12px 0}.bp-card label{display:block;font-size:13px;font-weight:700;margin:6px 0}.bp-card input,.bp-card select,.bp-card textarea{display:block;width:100%;max-width:100%;box-sizing:border-box;font:inherit;border:1px solid #bdcbd9;border-radius:7px;padding:11px}.bp-card input[type=file]{padding:9px}.bp-btn{display:inline-block;background:#b89352;color:#102137;font-weight:700;border:1px solid #b89352;border-radius:7px;padding:11px 16px;cursor:pointer;text-decoration:none}.bp-table{width:100%;border-collapse:collapse}.bp-table td{border-bottom:1px solid #e4eaf0;padding:10px}.bp-note{background:#f7f2e7;border-left:3px solid #b89352;padding:12px;margin:12px 0}.errorlist{color:#a72b41}
+</style>
+<div class="bp-wrap">
+  <div class="bp-card">
+    <h2>Find Billing / Contract / Customer</h2>
+    <form method="get" action="{% url 'billing-payment' account.pk %}" style="display:flex;align-items:end;gap:9px;flex-wrap:wrap">
+      <div style="flex:1 1 260px"><label for="billing-contract-search">Search by full customer name, Billing or Contract number</label><input type="search" name="contract_q" id="billing-contract-search" value="{{ contract_query }}" placeholder="Customer name, BILL-2026-00001 or CTR-2026-00001" autocomplete="off"></div>
+      <button class="bp-btn" type="submit">Find</button>
+    </form>
+    {% if contract_query %}
+      <table class="bp-table" aria-label="Matching Billing contracts">
+      {% for result in matching_accounts %}
+        <tr><td><strong>{{ result.contract.number }}</strong><br>{{ result.contract.client.display_name }}</td><td style="text-align:right"><a href="{% url 'billing-payment' result.pk %}">Select Contract</a></td></tr>
+      {% empty %}<tr><td>No matching signed Contract Billing found.</td></tr>{% endfor %}
+      </table>
+    {% endif %}
+    <p class="bp-note">Selected Contract: <strong>{{ account.contract.number }}</strong> — {{ account.contract.client.display_name }}. Payment amounts and installments always belong to this Contract; Invoice is not a Billing source.</p>
+  </div>
+  <div class="bp-card"><h2>Register payment received</h2>
+    <form method="post" enctype="multipart/form-data">{% csrf_token %}{{ form.non_field_errors }}
+      {% for field in form %}<p><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}{{ field.errors }}</p>{% endfor %}
+      <button class="bp-btn" type="submit">Save Payment</button> <a href="{% url 'billing-detail' account.pk %}" style="margin-left:10px">Cancel</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

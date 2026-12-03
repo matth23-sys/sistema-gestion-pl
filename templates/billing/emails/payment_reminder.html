@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Payment Request - Pro Legacy Corp</title>
+</head>
+<body style="margin:0;padding:0;background:#eef2f6;font-family:Arial,Helvetica,sans-serif;color:#14283f">
+  <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="padding:28px 8px">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#ffffff;border-radius:12px;overflow:hidden;box-shadow:0 4px 12px rgba(0,0,0,0.05)">
+          <!-- Encabezado con color #102137 y Logo -->
+          <tr>
+            <td style="background:#102137;color:#ffffff;padding:24px 28px;border-bottom:4px solid #b89352">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+                <tr>
+                  <td width="72%" style="width:72%;vertical-align:middle;word-break:break-word">
+                    <div style="font-size:22px;font-weight:bold">{{ company.name|default:'Pro Legacy Corp' }}</div>
+                    <div style="font-size:12px;letter-spacing:1px;color:#dfc590;margin-top:7px;text-transform:uppercase">PAYMENT REQUEST &amp; REMINDER</div>
+                  </td>
+                  {% if logo_cid %}
+                  <td width="28%" align="right" style="width:28%;vertical-align:middle;padding-left:8px">
+                    <img src="cid:{{ logo_cid }}" alt="Pro Legacy Corp Logo" width="100" style="display:block;max-width:100px;max-height:72px;width:auto;height:auto;margin-left:auto;border:0">
+                  </td>
+                  {% endif %}
+                </tr>
+              </table>
+            </td>
+          </tr>
+          <!-- Cuerpo Principal -->
+          <tr>
+            <td style="padding:28px">
+              <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin-bottom:16px">
+                <tr><td style="background:#fef3c7;color:#92400e;font-size:11px;font-weight:bold;padding:5px 10px;border-radius:4px;text-transform:uppercase;letter-spacing:0.8px">Payment Due Notice</td></tr>
+              </table>
+              <h1 style="margin:0 0 12px 0;font-size:20px;color:#102137;line-height:1.3">{{ payment.label|default:'Initial payment request' }}</h1>
+              <p style="margin:0 0 20px 0;font-size:14px;line-height:1.6;color:#4a5568">
+                Hello {{ contract.client.display_name }}, this is a friendly reminder regarding an upcoming or outstanding payment scheduled for your project under contract <strong>{{ contract.number }}</strong>.
+              </p>
+              <!-- Caja Destacada del Monto a Pagar -->
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#102137;border-radius:8px;border-bottom:3px solid #b89352;margin-bottom:20px">
+                <tr>
+                  <td style="padding:18px 20px">
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+                      <tr>
+                        <td valign="middle">
+                          <div style="font-size:11px;text-transform:uppercase;letter-spacing:1px;color:#dfc590;font-weight:bold">Amount Due</div>
+                          <div style="font-size:26px;font-weight:bold;color:#ffffff;margin-top:4px">${{ payment.amount|floatformat:2 }}</div>
+                        </td>
+                        <td valign="middle" align="right">
+                          <div style="font-size:11px;text-transform:uppercase;letter-spacing:1px;color:#cbd5e1">Due Date</div>
+                          <div style="font-size:15px;font-weight:bold;color:#ffffff;margin-top:4px">{{ payment.due_date|date:'m/d/Y' }}</div>
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+              </table>
+              <!-- Tabla de Resumen Financiero del Contrato -->
+              <table width="100%" style="border-collapse:collapse;margin:20px 0;font-size:14px">
+                <tr>
+                  <td width="48%" style="padding:11px;background:#f4f7fa;border:1px solid #dce3eb;color:#475569">Contract number</td>
+                  <td style="padding:11px;border:1px solid #dce3eb;font-weight:bold;color:#102137">{{ contract.number }}</td>
+                </tr>
+                <tr>
+                  <td style="padding:11px;background:#f4f7fa;border:1px solid #dce3eb;color:#475569">Billing reference</td>
+                  <td style="padding:11px;border:1px solid #dce3eb;font-weight:bold;color:#102137">{{ billing_number }}</td>
+                </tr>
+                <tr>
+                  <td style="padding:11px;background:#f4f7fa;border:1px solid #dce3eb;color:#475569">Payment stage</td>
+                  <td style="padding:11px;border:1px solid #dce3eb">{{ payment.stage|default:'Initial payment' }}</td>
+                </tr>
+                <tr>
+                  <td style="padding:11px;background:#f4f7fa;border:1px solid #dce3eb;color:#475569">Contract total</td>
+                  <td style="padding:11px;border:1px solid #dce3eb">${{ contract.total|floatformat:2 }}</td>
+                </tr>
+                <tr>
+                  <td style="padding:11px;background:#f4f7fa;border:1px solid #dce3eb;color:#475569">Current contract balance</td>
+                  <td style="padding:11px;border:1px solid #dce3eb;font-weight:bold;color:#102137">${{ contract.balance|floatformat:2 }}</td>
+                </tr>
+              </table>
+              <!-- Instrucciones de Pago -->
+              <div style="background:#f7f2e7;border-left:3px solid #b89352;padding:14px 16px;font-size:14px;line-height:1.55;color:#14283f;margin-bottom:20px">
+                <strong>Payment Instructions:</strong> Please arrange payment using the method agreed in your contract. If the project completion date has changed, please contact our office to update your due date.
+              </div>
+              <!-- Enlace seguro y estable del contrato; continúa hacia Stripe Checkout -->
+              {% if payment_url %}
+              <table role="presentation" width="100%" style="margin:20px 0">
+                <tr>
+                  <td align="center"><a href="{{ payment_url }}" style="display:inline-block;background:#102137;color:#ffffff;text-decoration:none;padding:13px 24px;border-radius:8px;font-weight:bold;font-size:14px">Proceed to Payment</a></td>
+                </tr>
+              </table>
+              {% endif %}
+              <!-- Bloque de Contacto y Ayuda -->
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;margin-bottom:18px">
+                <tr>
+                  <td style="padding:14px 16px;font-size:13px;line-height:1.6;color:#334155">
+                    <strong style="color:#102137">Need help or need to update your schedule?</strong><br>
+                    Call us at <a href="tel:2018981419" style="color:#102137;font-weight:bold;text-decoration:none">(201) 898-1419</a> or <a href="tel:8455047219" style="color:#102137;font-weight:bold;text-decoration:none">(845) 504-7219</a>, or email <a href="mailto:prolegacycorpny027@gmail.com" style="color:#102137;font-weight:bold;text-decoration:underline">prolegacycorpny027@gmail.com</a>.
+                  </td>
+                </tr>
+              </table>
+              <!-- Aviso de Seguridad -->
+              <p style="margin:0;font-size:12px;color:#64748b;line-height:1.5"><strong>Security Notice:</strong> This reminder is generated for the customer and project owner. For your protection, please do not email credit or debit card information.</p>
+            </td>
+          </tr>
+          <!-- Pie de Página -->
+          <tr>
+            <td style="background:#102137;color:#e9dfc7;text-align:center;padding:18px 24px;font-size:12px;line-height:1.5">
+              Quality Work. Lasting Protection. Service You Can Trust.<br>
+              Pro Legacy Corp · (201) 898-1419 · (845) 504-7219
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

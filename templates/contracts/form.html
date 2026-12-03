@@ -1,0 +1,280 @@
+{# PLG-PHASE3-V5 #}
+{% extends 'base/base.html' %}
+{% block title %}Contract editor{% endblock %}
+{% block extra_css %}
+<style>
+.plg-contract{max-width:1400px!important;margin:0 auto;padding:12px 12px 30px}.plg-toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.plg-button{display:inline-block;border:0;border-radius:8px;background:#14283f;color:#fff;padding:11px 16px;text-decoration:none;cursor:pointer;font-weight:700}.plg-button.secondary{background:#fff;color:#14283f;border:1px solid #b89352}.plg-heading{display:flex;justify-content:space-between;align-items:center;gap:20px;background:linear-gradient(120deg,#102137,#183955);color:#fff;border-bottom:5px solid #b89352;border-radius:14px;padding:27px 30px;margin:18px 0}.plg-heading h1{color:#fff;margin:6px 0 4px;font-size:29px}.plg-eyebrow{font-size:11px;color:#d9bd83;font-weight:700;letter-spacing:1.6px}.plg-summary{margin:0;color:#d5e0ed}.plg-draft-pill{border:1px solid #b89352;border-radius:22px;padding:7px 13px;color:#f5dba8;font-size:11px;font-weight:800}.plg-box{background:#fff;border:1px solid #dce3eb;border-radius:13px;padding:24px;margin:16px 0;box-shadow:0 5px 18px rgba(15,40,66,.045)}.plg-box h2{margin:0 0 12px;color:#102137;font-size:17px;border-bottom:1px solid #e5ebf0;padding-bottom:14px}.plg-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:17px}.plg-field label{display:block;font-weight:700;font-size:12px;margin-bottom:6px;color:#354a61}.plg-input,.plg-field select,.plg-field input,.plg-field textarea{width:100%;box-sizing:border-box;border:1px solid #b8c6d5;border-radius:7px;padding:10px;background:#fcfdfe;font:inherit;font-size:14px;min-height:42px}.plg-field textarea{min-height:86px}.plg-field-error,.errorlist{color:#ad223d;font-size:12px;margin-top:4px}.plg-note{background:#f8f2e7;padding:12px;border-left:3px solid #b89352;margin:12px 0} .plg-line{border:1px solid #dbe3ea;background:#f8fafc;padding:16px;margin-bottom:12px;border-radius:10px;display:grid;grid-template-columns:minmax(115px,.85fr) minmax(160px,1.7fr) minmax(195px,2.4fr) minmax(80px,.7fr) minmax(80px,.7fr) minmax(105px,.8fr) auto;gap:12px;align-items:end;min-width:0}.plg-line[hidden]{display:none!important}.plg-line label{display:block;min-width:0}.plg-line input,.plg-line select,.plg-line textarea{display:block;width:100%;min-width:0;max-width:100%;border:1px solid #b8c6d5;background:#fff;border-radius:7px;box-sizing:border-box;padding:9px;font:inherit;font-size:14px;min-height:42px}.plg-line textarea{min-height:66px}.plg-delete-field{display:none!important}.plg-remove-line{white-space:nowrap;background:#fff2f2!important;color:#8f2532!important;border:1px solid #eac2c7!important}.plg-total-value{display:flex;align-items:center;min-height:43px;padding:10px 12px;border:1px solid #c8d6e4;background:#edf3f8;border-radius:8px;color:#102137;font-size:21px;font-weight:800}.plg-field .plg-input:focus,.plg-line input:focus,.plg-line textarea:focus,.plg-line select:focus{outline:2px solid #b89352;outline-offset:1px}.plg-line label{font-size:12px;font-weight:700;color:#354a61}.plg-line textarea{max-height:90px}.plg-photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:10px}.plg-photo{border:1px solid #dbe3ea;border-radius:8px;padding:7px;background:#fff}.plg-photo img{width:100%;height:100px;object-fit:contain;background:#f1f5f9}.plg-savebar{background:rgba(255,255,255,.97);padding:13px 17px;border-radius:13px;box-shadow:0 5px 24px #0e233529;border:1px solid #dbe3ea;display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;position:sticky;bottom:14px;z-index:2}.plg-card-notice{background:#f8f2e7;padding:12px;border-left:3px solid #b89352;margin-top:12px}.plg-state-box{background:#f7fafc;border:1px dashed #c7d3df;padding:13px;border-radius:9px;white-space:pre-line}.plg-state-box pre{white-space:pre-wrap;font:inherit;margin:0}.plg-inline-note{font-size:13px;color:#5e6f82}.plg-field-invalid input{border-color:#ad223d!important;box-shadow:0 0 0 2px #ad223d18}.plg-field-invalid label{color:#ad223d}.plg-field input{scroll-margin-top:100px}@media(max-width:1100px){.plg-line{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:850px){.plg-line{grid-template-columns:repeat(2,minmax(0,1fr))}.plg-heading{padding:20px}.plg-heading h1{font-size:23px}}@media(max-width:560px){.plg-line{grid-template-columns:1fr}.plg-savebar{position:static}}
+</style>
+{% endblock %}
+{% block content %}
+<div class="plg-contract">
+  <div class="plg-toolbar">
+    <a class="plg-button secondary" href="{% url 'contract-list' %}">All contracts</a>
+    <a class="plg-button secondary" href="{% url 'invoice-readonly-list' %}">Invoices</a>
+    {% if contract %}
+      <a class="plg-button secondary" href="{% url 'contract-detail' contract.pk %}">Contract detail</a>
+      <a class="plg-button secondary" target="_blank" href="{% url 'contract-preview' contract.pk %}">Preview PDF</a>
+    {% endif %}
+  </div>
+
+  <div class="plg-heading">
+    <div>
+      <span class="plg-eyebrow">PRO LEGACY CORP · CONTRACTS</span>
+      <h1>{% if contract %}Edit {{ contract.number }}{% else %}Create Contract{% endif %}</h1>
+      <p class="plg-summary">Client → Scope → Payment → Photos → Review Email</p>
+    </div>
+    <span class="plg-draft-pill">DRAFT</span>
+  </div>
+
+  <p class="plg-inline-note">Only complete the project-specific information. The contract includes default wording for instructions, payment language, financing language, warranties, and the correct NY / NJ / CT state clauses.</p>
+
+  <form method="post" id="contract-editor"
+        data-test-card-surcharge="{{ test_card_surcharge|yesno:'true,false' }}"
+        data-properties-url="{% url 'estimate-properties' %}"
+        data-server-errors="{% if form.errors or lines.errors or lines.non_form_errors %}true{% else %}false{% endif %}">{% csrf_token %}{{ form.non_field_errors }}
+    <section class="plg-box">
+      <h2>01 · Customer &amp; Contract Information</h2>
+      <div class="plg-grid">
+        {% for field in form %}
+          {% if field.name == 'client' or field.name == 'property' or field.name == 'title' or field.name == 'salesperson_name' or field.name == 'issued_on' or field.name == 'expires_on' %}
+            <div class="plg-field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}<div class="plg-field-error">{{ field.errors }}</div></div>
+          {% endif %}
+        {% endfor %}
+      </div>
+      <div class="plg-note">The expiration date also becomes the validity date of the secure review/signature link.</div>
+      {% if source_invoice %}<p><b>Source Invoice:</b> {{ source_invoice.number }} · {{ source_invoice.status }} · ${{ source_invoice.amount }}</p>{% endif %}
+    </section>
+
+    <section class="plg-box">
+      <h2>02 · Scope, Materials &amp; Schedule</h2>
+      <div class="plg-grid">
+        {% for field in form %}
+          {% if field.name == 'service_category' or field.name == 'scope' or field.name == 'work_included' or field.name == 'exclusions' or field.name == 'special_instructions' or field.name == 'additional_work' or field.name == 'start_date' or field.name == 'completion_date' or field.name == 'manufacturer' or field.name == 'product_specifications' %}
+            <div class="plg-field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{{ field.errors }}</div>
+          {% endif %}
+        {% endfor %}
+      </div>
+      <h3>Items &amp; Materials</h3>
+      {{ lines.management_form }}{{ lines.non_form_errors }}
+      <div id="contract-lines">
+        {% for line in lines %}
+          <div class="plg-line contract-line">{{ line.non_field_errors }}{% for field in line %}{% if field.name == "DELETE" %}<span class="plg-delete-field">{{ field }}</span>{% elif field.is_hidden %}{{ field }}{% else %}<label for="{{ field.id_for_label }}">{{ field.label }}{{ field }}{{ field.errors }}</label>{% endif %}{% endfor %}<button type="button" class="plg-button plg-remove-line" data-remove-contract-line>✕ Delete</button></div>
+        {% endfor %}
+      </div>
+      <template id="contract-empty-line"><div class="plg-line contract-line">{% for field in lines.empty_form %}{% if field.name == "DELETE" %}<span class="plg-delete-field">{{ field }}</span>{% elif field.is_hidden %}{{ field }}{% else %}<label for="{{ field.id_for_label }}">{{ field.label }}{{ field }}</label>{% endif %}{% endfor %}<button type="button" class="plg-button plg-remove-line" data-remove-contract-line>✕ Delete</button></div></template>
+      <button type="button" class="plg-button secondary" id="add-contract-line">+ Add Item / Material</button>
+    </section>
+
+    <section class="plg-box" id="contract-pricing">
+      <h2>03 · Price, Payment &amp; Warranty</h2>
+      <p class="plg-inline-note">Project Total is calculated automatically from Items &amp; Materials, Discount and Tax. An Invoice conversion imports its approved amounts; the original Invoice is never changed.</p>
+      <div class="plg-grid plg-pricing-fields">
+        <div class="plg-field"><label for="{{ form.payment_terms.id_for_label }}">Payment Terms</label>{{ form.payment_terms }}{{ form.payment_terms.errors }}</div>
+        <div class="plg-field"><label for="{{ form.payment_method.id_for_label }}">Payment Method</label>{{ form.payment_method }}{{ form.payment_method.errors }}</div>
+        <div class="plg-field"><label for="plg-project-total">Total Project (automatic)</label><output class="plg-total-value" id="plg-project-total" aria-live="polite">${% if contract %}{{ contract.total|floatformat:2 }}{% else %}0.00{% endif %}</output></div>
+        <div class="plg-field"><label for="{{ form.discount_percent.id_for_label }}">Discount (%)</label>{{ form.discount_percent }}{{ form.discount_percent.errors }}</div>
+        <div class="plg-field"><label for="{{ form.tax_percent.id_for_label }}">Tax (%)</label>{{ form.tax_percent }}{{ form.tax_percent.errors }}</div>
+        <div class="plg-field" id="contract-deposit-field"><label for="{{ form.deposit_amount.id_for_label }}">Initial Deposit ($) <span aria-hidden="true" style="color:#ad223d">*</span></label>{{ form.deposit_amount }}<p id="contract-deposit-error" class="plg-field-error" role="status" hidden></p>{{ form.deposit_amount.errors }}</div>
+        <div class="plg-field"><label for="plg-remaining-balance">Remaining Balance (automatic)</label><output id="plg-remaining-balance" class="plg-total-value" aria-live="polite">$0.00</output></div>
+        <div class="plg-field"><label for="{{ form.financing_terms.id_for_label }}">Financing Terms</label>{{ form.financing_terms }}{{ form.financing_terms.errors }}</div>
+        <div class="plg-field"><label for="{{ form.workmanship_warranty.id_for_label }}">Workmanship Warranty</label>{{ form.workmanship_warranty }}{{ form.workmanship_warranty.errors }}</div>
+        <div class="plg-field"><label for="{{ form.manufacturer_warranty.id_for_label }}">Material / Manufacturer Warranty</label>{{ form.manufacturer_warranty }}{{ form.manufacturer_warranty.errors }}</div>
+      </div>
+      <div class="plg-card-notice" style="background:#f5f8fc;border-left-color:#1f4768" aria-live="polite" id="contract-pricing-preview">
+        <strong>Estimated contract total (live preview)</strong>
+        <div class="plg-grid" style="margin-top:10px;font-size:13px">
+          <div>Items subtotal: <b id="plg-live-subtotal">$0.00</b></div>
+          <div>Discount value: <b id="plg-live-discount">$0.00</b></div>
+          <div>Tax value: <b id="plg-live-tax">$0.00</b></div>
+          <div>Project amount after discount and tax: <b id="plg-live-base">$0.00</b></div>
+          <div id="plg-live-fee-row" hidden>Card processing surcharge (3%): <b id="plg-live-fee">$0.00</b></div>
+          <div>Total project / charged: <b id="plg-live-total">$0.00</b></div>
+          <div>Initial deposit: <b id="plg-live-deposit">$0.00</b></div>
+          <div>Remaining balance: <b id="plg-live-balance">$0.00</b></div>
+        </div>
+        <p class="plg-inline-note" style="margin-top:8px">Preview only. Django validates and recalculates the final amounts.</p>
+        <p id="plg-live-warning" role="status" style="display:none;color:#a62e2e;font-size:13px;font-weight:700"></p>
+      </div>
+      <div class="plg-card-notice" id="contract-card-notice" style="display:none"><strong>Card payment notice</strong><p id="contract-card-notice-text" style="margin:6px 0 0">Card / Stripe payments use the agreed contract total.</p></div>
+    </section>
+
+    <section class="plg-box">
+      <h2>04 · State Notices &amp; Additional Terms</h2>
+      <div class="plg-state-box">
+        {% if state_label %}<b>Automatic clause selected for {{ state_label }}</b>
+<pre>{{ state_legal }}</pre>{% else %}The NY, NJ, or CT clause set will be selected automatically based on the property state after the contract is saved.{% endif %}
+      </div>
+      <div class="plg-grid" style="margin-top:14px">
+        {% for field in form %}
+          {% if field.name == 'state_addendum' or field.name == 'general_terms' %}
+            <div class="plg-field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{{ field.errors }}</div>
+          {% endif %}
+        {% endfor %}
+      </div>
+    </section>
+  </form>
+
+  {% if contract %}
+    <section class="plg-box">
+      <h2>05 · Contract Photos</h2>
+      <p class="plg-inline-note">If the contract comes from an Invoice, you can import the Invoice photos here, preview them, upload more, or remove any imported photo from the contract without deleting the original Invoice/Estimate file.</p>
+      {% if photos %}
+        <div class="plg-photo-grid">
+          {% for photo in photos %}
+            <div class="plg-photo">
+              <img src="{% url 'contract-photo-view' contract.pk photo.pk %}" alt="Scope photo">
+              <p style="font-size:12px;overflow-wrap:anywhere">{{ photo.original_name }}</p>
+              <form method="post" action="{% url 'contract-photo-delete' contract.pk photo.pk %}">{% csrf_token %}<button type="submit" class="plg-button secondary">Remove</button></form>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+      <form method="post" action="{% url 'contract-photo-upload' contract.pk %}" enctype="multipart/form-data" style="margin-top:14px">{% csrf_token %}
+        <label style="display:block;font-weight:700;margin-bottom:6px">Upload additional photos</label>
+        <input type="file" name="photos" accept="image/jpeg,image/png,image/webp,image/gif,image/bmp,image/tiff" multiple required>
+        <button class="plg-button secondary" type="submit">Upload photos</button>
+      </form>
+      {% if invoice_photos %}
+        <form method="post" action="{% url 'contract-photo-import' contract.pk %}" style="margin-top:18px">{% csrf_token %}
+          <label style="display:block;font-weight:700;margin-bottom:6px">Import photos from source Invoice</label>
+          <div class="plg-photo-grid">
+            {% for photo in invoice_photos %}
+              <label class="plg-photo"><input type="checkbox" name="photo_ids" value="{{ photo.pk }}"> <img src="{% url 'invoice-photo-thumbnail' source_invoice.pk photo.pk %}" alt="Invoice photo preview"> {{ photo.original_name }}</label>
+            {% endfor %}
+          </div>
+          <button class="plg-button secondary" type="submit" style="margin-top:10px">Import selected</button>
+        </form>
+      {% endif %}
+    </section>
+  {% endif %}
+
+  <div class="plg-savebar" aria-label="Finish contract editing">
+    <button class="plg-button" type="submit" form="contract-editor">Save &amp; Review Email →</button>
+    {% if contract %}<a class="plg-button secondary" href="{% url 'contract-send-preview' contract.pk %}">Review Email</a>{% endif %}
+  </div>
+</div>
+{{ property_states|json_script:"plg-contract-property-states" }}
+<script>
+(function(){
+  'use strict';
+  const editor=document.getElementById('contract-editor');
+  if(!editor)return;
+  const holder=document.getElementById('contract-lines');
+  const add=document.getElementById('add-contract-line');
+  const pay=document.getElementById('id_payment_method');
+  const prop=document.getElementById('id_property');
+  const client=document.getElementById('id_client');
+  const notice=document.getElementById('contract-card-notice');
+  const sandboxFee=editor.dataset.testCardSurcharge==='true';
+  const lookup=JSON.parse(document.getElementById('plg-contract-property-states')?.textContent||'{}');
+  function decimal(element){
+    if(!element)return 0;
+    const raw=String(element.value||'').trim().replace(/\s/g,'');
+    const normalized=raw.includes(',')&&!raw.includes('.')?raw.replace(',','.'):raw.replace(/,/g,'');
+    const n=Number(normalized);
+    return Number.isFinite(n)?n:0;
+  }
+  const currency=value=>'$'+(Math.round(value*100)/100).toFixed(2);
+  function show(id,value){const element=document.getElementById(id);if(element)element.textContent=currency(value)}
+  const depositField=editor.querySelector('[name="deposit_amount"]');
+  const depositWrap=document.getElementById('contract-deposit-field');
+  const depositError=document.getElementById('contract-deposit-error');
+  function focusField(field){if(!field)return;field.focus({preventScroll:true});field.scrollIntoView({block:'center',behavior:'auto'});}
+  function calculate(){
+    let subtotal=0;
+    holder.querySelectorAll('.contract-line').forEach(row=>{
+      if(row.hidden || row.querySelector('input[name$="-DELETE"]')?.checked)return;
+      const quantity=decimal(row.querySelector('input[name$="-quantity"]'));
+      const unitPrice=decimal(row.querySelector('input[name$="-unit_price"]'));
+      subtotal+=Math.round(quantity*unitPrice*100)/100;
+    });
+    const discountPct=Math.min(100,Math.max(0,decimal(editor.querySelector('[name="discount_percent"]'))));
+    const taxPct=Math.min(100,Math.max(0,decimal(editor.querySelector('[name="tax_percent"]'))));
+    const discount=Math.round(subtotal*discountPct)/100;
+    const discounted=Math.max(0,Math.round((subtotal-discount)*100)/100);
+    const tax=Math.round(discounted*taxPct)/100;
+    const base=Math.max(0,Math.round((discounted+tax)*100)/100);
+    const method=pay?.value;
+    const state=lookup[String(prop?.value)]||'';
+    const fee=sandboxFee && method==='card' && ['NY','NJ'].includes(state) && base>0 ? Math.round((subtotal*0.03+Number.EPSILON)*100)/100 : 0;
+    const total=Math.round((base+fee)*100)/100;
+    show('plg-live-fee',fee);
+    document.getElementById('plg-live-fee-row').hidden=fee<=0;
+    const deposit=decimal(editor.querySelector('[name="deposit_amount"]'));
+    const remaining=Math.max(0,Math.round((total-deposit)*100)/100);
+    show('plg-project-total',total);show('plg-remaining-balance',remaining);
+    show('plg-live-subtotal',subtotal);show('plg-live-discount',discount);show('plg-live-tax',tax);show('plg-live-base',base);
+    show('plg-live-total',total);show('plg-live-deposit',deposit);show('plg-live-balance',remaining);
+    if(notice){notice.style.display=method==='card'?'block':'none';
+      document.getElementById('contract-card-notice-text').textContent=fee>0?'Stripe Test only — a 3% card processing surcharge is included in the total.':'No additional card-processing surcharge is included.';
+    }
+    const warning=document.getElementById('plg-live-warning');
+    const issue=total<=0?'Contract total must be greater than zero.':deposit<=0?'Initial deposit must be greater than zero.':deposit>total?'Initial deposit exceeds the contract total. Reduce it before saving.':'';
+    if(warning){warning.style.display=issue?'block':'none';warning.textContent=issue;}
+    if(depositField){
+      depositField.setCustomValidity(issue);
+      depositField.setAttribute('aria-invalid',issue?'true':'false');
+      depositField.setAttribute('aria-describedby','contract-deposit-error');
+    }
+    if(depositWrap)depositWrap.classList.toggle('plg-field-invalid',Boolean(issue));
+    if(depositError){depositError.hidden=!issue;depositError.textContent=issue;}
+    return issue;
+  }
+  // Keep Save clickable. Browser validation and the backend both prevent saving
+  // invalid data; a click now takes the user directly to the offending field.
+  let invalidField=null;
+  editor.addEventListener('invalid',event=>{
+    if(invalidField)return;
+    invalidField=event.target;
+    requestAnimationFrame(()=>{focusField(invalidField);invalidField=null;});
+  },true);
+  editor.addEventListener('submit',event=>{
+    if(calculate()){
+      event.preventDefault();focusField(depositField);depositField.reportValidity();
+    }
+  });
+  holder.addEventListener('click',event=>{
+    const button=event.target.closest('[data-remove-contract-line]');
+    if(!button)return;
+    const row=button.closest('.contract-line');
+    const field=row?.querySelector('input[name$="-DELETE"]');
+    if(row&&field){field.checked=true;row.hidden=true;calculate();}
+  });
+  holder.querySelectorAll('.contract-line').forEach(row=>{
+    if(row.querySelector('input[name$="-DELETE"]')?.checked)row.hidden=true;
+  });
+  add?.addEventListener('click',()=>{
+    const input=document.getElementById('id_lines-TOTAL_FORMS');
+    const index=Number(input?.value);
+    if(!Number.isInteger(index)||!input)return;
+    holder.insertAdjacentHTML('beforeend',document.getElementById('contract-empty-line').innerHTML.replace(/__prefix__/g,String(index)));
+    input.value=String(index+1);calculate();
+  });
+  editor.addEventListener('input',calculate);
+  editor.addEventListener('change',calculate);
+  if(client&&prop){client.addEventListener('change',async()=>{
+    prop.replaceChildren(new Option('Select property',''));
+    if(!client.value){calculate();return;}
+    try{
+      const response=await fetch(editor.dataset.propertiesUrl+'?client='+encodeURIComponent(client.value),{credentials:'same-origin'});
+      if(!response.ok)return;
+      const result=await response.json();
+      for(const item of result.properties||[]){const option=new Option(item.name,item.id);option.dataset.state=item.state||'';lookup[String(item.id)]=item.state||'';prop.add(option);}
+      calculate();
+    }catch(e){console.error('Could not load properties',e)}
+  });}
+  // Capture server-side errors before calculate() sets client-side aria-invalid.
+  const serverError=editor.dataset.serverErrors==='true'
+    ? editor.querySelector('input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="true"]') || editor.querySelector('.errorlist')
+    : null;
+  calculate();
+  if(serverError){
+    const field=serverError.matches('input,select,textarea')
+      ? serverError
+      : serverError.closest('.plg-field,label,.contract-line')?.querySelector('input:not([type="hidden"]),select,textarea');
+    if(field)focusField(field);
+    else serverError.scrollIntoView({block:'center',behavior:'auto'});
+  }
+})();
+</script>
+{% endblock %}
